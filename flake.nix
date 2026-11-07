@@ -19,6 +19,7 @@
           bun
           go
           just
+          mermaid-cli
         ];
       };
     };
