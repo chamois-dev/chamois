@@ -2,7 +2,9 @@ package app
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
+	"os"
 
 	"github.com/chamois-dev/chamois/internal/config"
 )
@@ -22,6 +24,11 @@ func New() (*App, error) {
 	// Setup default logger.
 	initLogger(cfg)
 
+	// Create data directory.
+	if err := initDataDir(cfg.DataDir); err != nil {
+		return nil, err
+	}
+
 	// Create HTTP handler.
 	mux := http.NewServeMux()
 
@@ -36,5 +43,14 @@ func (a *App) Run() error {
 		return fmt.Errorf("listen and serve: %w,", err)
 	}
 
+	return nil
+}
+
+// initDataDir creates the data directory.
+func initDataDir(dir string) error {
+	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+		return fmt.Errorf("create data directory %s: %w", dir, err)
+	}
+	slog.Info("data directory created", "path", dir)
 	return nil
 }
