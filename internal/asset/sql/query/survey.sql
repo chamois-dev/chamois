@@ -5,3 +5,7 @@ FROM
     survey
 WHERE
     id = ?;
+
+-- name: CreateSurvey :exec
+INSERT INTO survey (rating)
+    VALUES (?);

@@ -11,6 +11,16 @@ import (
 	models "github.com/chamois-dev/chamois/internal/model"
 )
 
+const createSurvey = `-- name: CreateSurvey :exec
+INSERT INTO survey (rating)
+    VALUES (?)
+`
+
+func (q *Queries) CreateSurvey(ctx context.Context, rating string) error {
+	_, err := q.db.ExecContext(ctx, createSurvey, rating)
+	return err
+}
+
 const getRecordByID = `-- name: GetRecordByID :one
 SELECT
     id, rating, created_at
