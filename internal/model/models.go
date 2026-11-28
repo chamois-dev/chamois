@@ -8,6 +8,11 @@ import (
 	"time"
 )
 
+type Migration struct {
+	Name      string    `db:"name"`
+	AppliedAt time.Time `db:"applied_at"`
+}
+
 type Survey struct {
 	ID        int64     `db:"id"`
 	Rating    string    `db:"rating"`

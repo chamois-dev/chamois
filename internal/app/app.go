@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/chamois-dev/chamois/internal/config"
+	"github.com/chamois-dev/chamois/internal/database"
 )
 
 type App struct {
@@ -27,6 +28,12 @@ func New() (*App, error) {
 	// Create data directory.
 	if err := initDataDir(cfg.DataDir); err != nil {
 		return nil, err
+	}
+
+	// Open database and run migration.
+	_, _, err = database.New(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("create database: %w", err)
 	}
 
 	// Create HTTP handler.
