@@ -19,6 +19,9 @@ func New() (*App, error) {
 		return nil, fmt.Errorf("read configuration: %w", err)
 	}
 
+	// Setup default logger.
+	initLogger(cfg)
+
 	// Create HTTP handler.
 	mux := http.NewServeMux()
 
