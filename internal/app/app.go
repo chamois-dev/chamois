@@ -11,8 +11,8 @@ import (
 )
 
 type App struct {
-	Cfg *config.Config
-	Mux *http.ServeMux
+	cfg *config.Config
+	mux *http.ServeMux
 }
 
 func New() (*App, error) {
@@ -40,13 +40,15 @@ func New() (*App, error) {
 	mux := http.NewServeMux()
 
 	return &App{
-		Cfg: cfg,
-		Mux: mux,
+		cfg: cfg,
+		mux: mux,
 	}, nil
 }
 
 func (a *App) Run() error {
-	if err := http.ListenAndServe(":8080", a.Mux); err != nil {
+	addr := fmt.Sprintf(":%v", a.cfg.Port)
+	slog.Info("starting the http server", "addr", addr)
+	if err := http.ListenAndServe(addr, a.mux); err != nil {
 		return fmt.Errorf("listen and serve: %w,", err)
 	}
 
