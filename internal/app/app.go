@@ -8,6 +8,7 @@ import (
 
 	"github.com/chamois-dev/chamois/internal/config"
 	"github.com/chamois-dev/chamois/internal/database"
+	"github.com/chamois-dev/chamois/internal/router"
 )
 
 type App struct {
@@ -31,13 +32,16 @@ func New() (*App, error) {
 	}
 
 	// Open database and run migration.
-	_, _, err = database.New(cfg)
+	_, q, err := database.New(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("create database: %w", err)
 	}
 
 	// Create HTTP handler.
 	mux := http.NewServeMux()
+
+	// Register routes.
+	router.RegisterRoutes(mux, router.Deps{Q: q})
 
 	return &App{
 		cfg: cfg,
