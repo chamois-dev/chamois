@@ -1,0 +1,69 @@
+package app
+
+import (
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+
+	"github.com/chamois-dev/chamois/internal/config"
+	"github.com/chamois-dev/chamois/internal/database"
+	"github.com/chamois-dev/chamois/internal/router"
+)
+
+type App struct {
+	cfg *config.Config
+	mux *http.ServeMux
+}
+
+func New() (*App, error) {
+	// Load configuration.
+	cfg, err := config.New()
+	if err != nil {
+		return nil, fmt.Errorf("read configuration: %w", err)
+	}
+
+	// Setup default logger.
+	initLogger(cfg)
+
+	// Create data directory.
+	if err := initDataDir(cfg.DataDir); err != nil {
+		return nil, err
+	}
+
+	// Open database and run migration.
+	_, q, err := database.New(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("create database: %w", err)
+	}
+
+	// Create HTTP handler.
+	mux := http.NewServeMux()
+
+	// Register routes.
+	router.RegisterRoutes(mux, router.Deps{Q: q})
+
+	return &App{
+		cfg: cfg,
+		mux: mux,
+	}, nil
+}
+
+func (a *App) Run() error {
+	addr := fmt.Sprintf(":%v", a.cfg.Port)
+	slog.Info("starting the http server", "addr", addr)
+	if err := http.ListenAndServe(addr, a.mux); err != nil {
+		return fmt.Errorf("listen and serve: %w,", err)
+	}
+
+	return nil
+}
+
+// initDataDir creates the data directory.
+func initDataDir(dir string) error {
+	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+		return fmt.Errorf("create data directory %s: %w", dir, err)
+	}
+	slog.Info("data directory created", "path", dir)
+	return nil
+}

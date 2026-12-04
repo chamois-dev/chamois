@@ -1,0 +1,103 @@
+{
+    "components": {
+        "schemas": {
+            "api.ErrorResponse": {
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "survey.CreateRequest": {
+                "properties": {
+                    "rating": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "info": {
+        "contact": {
+            "name": "GitHub Issues",
+            "url": "https://github.com/chamois-dev/chamois/issues"
+        },
+        "description": "An online-survey platform.",
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0"
+        },
+        "termsOfService": "https://github.com/chamois-dev/chamois",
+        "title": "Chamois API",
+        "version": "1.0"
+    },
+    "externalDocs": {
+        "description": "",
+        "url": ""
+    },
+    "paths": {
+        "/api/surveys": {
+            "post": {
+                "description": "Receive anonymous survey from respondents.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/survey.CreateRequest",
+                                "summary": "request",
+                                "description": "survey payload"
+                            }
+                        }
+                    },
+                    "description": "survey payload",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "invalid payload"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "internel server error"
+                    }
+                },
+                "summary": "Create a survey record",
+                "tags": [
+                    "survey"
+                ]
+            }
+        }
+    },
+    "openapi": "3.1.0",
+    "tags": [
+        {
+            "description": "Survey submission and query.",
+            "name": "survey"
+        }
+    ]
+}
