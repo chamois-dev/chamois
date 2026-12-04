@@ -18,6 +18,18 @@ func NewHandler(deps Deps) *Handler {
 	}
 }
 
+// Create godoc
+//
+//	@Summary		Create a survey record
+//	@Description	Receive anonymous survey from respondents.
+//	@Tags			survey
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body	CreateRequest	true	"survey payload"
+//	@Success		201
+//	@Failure		400	{object}	api.ErrorResponse	"invalid payload"
+//	@Failure		500	{object}	api.ErrorResponse	"internel server error"
+//	@Router			/api/surveys [POST]
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var req CreateRequest
 
