@@ -5,6 +5,7 @@ run:
 fmt:
   # Format code
   go tool gofumpt -w -extra .
+  go tool gotmplfmt -w ./internal/web/templates
 
 gen:
   # Generate code
