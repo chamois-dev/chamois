@@ -13,6 +13,10 @@ type Migration struct {
 	AppliedAt time.Time `db:"applied_at"`
 }
 
+type Rating struct {
+	Name string `db:"name"`
+}
+
 type Survey struct {
 	ID        int64     `db:"id"`
 	Rating    string    `db:"rating"`
