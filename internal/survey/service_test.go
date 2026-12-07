@@ -9,6 +9,7 @@ import (
 	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/survey"
+	_ "modernc.org/sqlite"
 )
 
 func newTestDB() (*repository.Queries, error) {
