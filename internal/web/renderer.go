@@ -1,8 +1,10 @@
 package web
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"path/filepath"
 	"strings"
@@ -84,4 +86,40 @@ func NewRenderer() (*Renderer, error) {
 	}
 
 	return renderer, nil
+}
+
+// RenderPage renders a page in `templates/pages/`.
+func (r *Renderer) RenderPage(w io.Writer, name string, data any) error {
+	tmpl, ok := r.pages[name]
+	if !ok {
+		return fmt.Errorf("template %q not found", name)
+	}
+
+	return safeRender(w, tmpl, "base", data)
+}
+
+// RenderPartial renders a partial in `templates/partials/`.
+func (r *Renderer) RenderPartial(w io.Writer, name, define string, data any) error {
+	tmpl, ok := r.partials[name]
+	if !ok {
+		return fmt.Errorf("partial %q not found", name)
+	}
+
+	return safeRender(w, tmpl, define, data)
+}
+
+// safeRender renders a template to a buffer, then write to `w`.
+func safeRender(
+	w io.Writer,
+	tmpl *template.Template,
+	name string,
+	data any,
+) error {
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(w, name, data); err != nil {
+		return fmt.Errorf("execute %s: %w", name, err)
+	}
+
+	_, err := buf.WriteTo(w)
+	return err
 }
