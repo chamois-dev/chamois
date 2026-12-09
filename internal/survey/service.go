@@ -6,10 +6,12 @@ import (
 	"log/slog"
 
 	"github.com/chamois-dev/chamois/internal/repository"
+	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type Deps struct {
-	Q *repository.Queries
+	Q        *repository.Queries
+	Renderer *web.Renderer
 }
 
 type Service struct {
