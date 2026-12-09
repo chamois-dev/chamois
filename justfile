@@ -10,3 +10,4 @@ fmt:
 gen:
   # Generate code
   go tool sqlc generate
+  cd internal/web/ && bunx @tailwindcss/cli -i assets/css/main.css -o static/index.css -m
