@@ -6,46 +6,67 @@ import (
 	"net/http"
 
 	"github.com/chamois-dev/chamois/internal/api"
+	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type Handler struct {
-	svc *Service
+	svc      *Service
+	renderer *web.Renderer
 }
 
 func NewHandler(deps Deps) *Handler {
 	return &Handler{
-		svc: NewService(deps),
+		svc:      NewService(deps),
+		renderer: deps.Renderer,
 	}
 }
 
+// Create receives a form request, and responses an HTML partial
+// for HTMX to update.
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
-	var req CreateRequest
+	const partialNameDefine = "survey-submit-result"
+	view := SubmitResultView{IsSuccessful: false}
 
-	err := api.DecodeJSON(r.Body, &req)
-	if err != nil {
-		api.ResponseJSON(
+	rendererLogger := slog.With(
+		"name", partialNameDefine,
+		"define", partialNameDefine,
+		"data", view,
+	)
+
+	if err := r.ParseForm(); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+
+		if err := h.renderer.RenderPartial(
 			w,
-			http.StatusBadRequest,
-			api.ErrorResponse{Err: api.InvalidPayloadMsg},
-		)
+			partialNameDefine,
+			partialNameDefine,
+			view,
+		); err != nil {
+			rendererLogger.Error("failed to render partial", "err", err)
+		}
 		return
 	}
 
-	err = h.svc.Create(r.Context(), &req)
+	req := CreateRequest{
+		Rating: r.PostFormValue("rating"),
+	}
+
+	err := h.svc.Create(r.Context(), &req)
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidRating):
-			api.ResponseJSON(
-				w,
-				http.StatusBadRequest,
-				api.ErrorResponse{Err: api.InvalidPayloadMsg},
-			)
+			w.WriteHeader(http.StatusBadRequest)
 		default:
-			api.ResponseJSON(
-				w,
-				http.StatusInternalServerError,
-				api.ErrorResponse{Err: api.InternelServerErrorMsg},
-			)
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+
+		if err := h.renderer.RenderPartial(
+			w,
+			partialNameDefine,
+			partialNameDefine,
+			view,
+		); err != nil {
+			rendererLogger.Error("failed to render partial", "err", err)
 		}
 
 		slog.Error("failed to create survey", "rating", req.Rating, "err", err)
@@ -53,5 +74,15 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Debug("survey record created", "rating", req.Rating)
+
+	view.IsSuccessful = true
 	w.WriteHeader(http.StatusCreated)
+	if err := h.renderer.RenderPartial(
+		w,
+		partialNameDefine,
+		partialNameDefine,
+		view,
+	); err != nil {
+		rendererLogger.Error("failed to render partial", "err", err)
+	}
 }
