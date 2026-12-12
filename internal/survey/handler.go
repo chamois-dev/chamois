@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/chamois-dev/chamois/internal/api"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
@@ -84,5 +83,33 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		view,
 	); err != nil {
 		rendererLogger.Error("failed to render partial", "err", err)
+	}
+}
+
+// Index serves the index page.
+func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
+	data, err := h.svc.Index(r.Context())
+	if err != nil {
+		slog.Error("failed to get index data", "err", err)
+		h.renderer.RenderErrorPage(
+			w,
+			http.StatusInternalServerError,
+			"Internal server error",
+		)
+		return
+	}
+
+	if err := h.renderer.RenderPage(w, "index", data); err != nil {
+		slog.Error(
+			"failed to render index page",
+			"data", data,
+			"err", err,
+		)
+		h.renderer.RenderErrorPage(
+			w,
+			http.StatusInternalServerError,
+			"Internal server error",
+		)
+		return
 	}
 }

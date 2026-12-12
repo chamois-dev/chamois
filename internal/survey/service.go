@@ -45,3 +45,15 @@ func (s *Service) Create(ctx context.Context, req *CreateRequest) error {
 
 	return nil
 }
+
+// Index queries all rating options to render the index page.
+func (s *Service) Index(ctx context.Context) (*IndexView, error) {
+	ratings, err := s.q.AllRatings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("query ratings: %w", err)
+	}
+
+	return &IndexView{
+		Names: ratings,
+	}, nil
+}
