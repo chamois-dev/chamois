@@ -1,12 +1,13 @@
 package survey_test
 
 import (
-	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/chamois-dev/chamois/internal/survey"
+	"github.com/chamois-dev/chamois/internal/web"
 )
 
 func TestHandler_Create(t *testing.T) {
@@ -15,56 +16,68 @@ func TestHandler_Create(t *testing.T) {
 		t.Errorf("create test database: %v", err)
 	}
 
-	newReq := func(payload []byte) *http.Request {
-		return httptest.NewRequest(
+	renderer, err := web.NewRenderer()
+	if err != nil {
+		t.Errorf("create test renderer: %v", err)
+	}
+
+	deps := survey.Deps{Q: q, Renderer: renderer}
+
+	type kv struct {
+		Key   string
+		Value string
+	}
+
+	newReq := func(kvs ...kv) *http.Request {
+		r := httptest.NewRequest(
 			http.MethodPost,
-			"/api/surveys",
-			bytes.NewBuffer(payload),
+			"/surveys",
+			nil,
 		)
+
+		r.PostForm = make(url.Values)
+		for _, kv := range kvs {
+			r.PostForm.Add(kv.Key, kv.Value)
+		}
+
+		return r
 	}
 
 	tests := []struct {
 		name string // description of this test case
-		// Named input parameters for receiver constructor.
-		deps survey.Deps
 		// Named input parameters for target function.
 		r    *http.Request
 		code int
 	}{
 		{
 			name: "valid option",
-			deps: survey.Deps{Q: q},
-			r:    newReq([]byte(`{"rating": "Good"}`)),
+			r:    newReq(kv{Key: "rating", Value: "Poor"}),
 			code: http.StatusCreated,
 		},
 		{
 			name: "invalid option",
-			deps: survey.Deps{Q: q},
-			r:    newReq([]byte(`{"rating": "invalid"}`)),
+			r:    newReq(kv{Key: "rating", Value: "invalid"}),
 			code: http.StatusBadRequest,
 		},
 		{
 			name: "extra field",
-			deps: survey.Deps{Q: q},
-			r:    newReq([]byte(`{"rating": "Good", "user": "admin"}`)),
-			code: http.StatusBadRequest,
+			r:    newReq(kv{"rating", "Good"}, kv{"user", "admin"}),
+			code: http.StatusCreated,
 		},
 		{
 			name: "empty payload",
-			deps: survey.Deps{Q: q},
-			r:    newReq([]byte{}),
+			r:    newReq(kv{}),
 			code: http.StatusBadRequest,
 		},
 		{
 			name: "missing field",
-			deps: survey.Deps{Q: q},
-			r:    newReq([]byte(`{}`)),
+			r:    newReq(kv{Key: "", Value: ""}),
 			code: http.StatusBadRequest,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			h := survey.NewHandler(tt.deps)
+			h := survey.NewHandler(deps)
 			w := httptest.NewRecorder()
 			h.Create(w, tt.r)
 
