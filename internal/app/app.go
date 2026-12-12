@@ -9,6 +9,7 @@ import (
 	"github.com/chamois-dev/chamois/internal/config"
 	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/router"
+	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type App struct {
@@ -40,8 +41,22 @@ func New() (*App, error) {
 	// Create HTTP handler.
 	mux := http.NewServeMux()
 
+	// Create web renderer.
+	renderer, err := web.NewRenderer()
+	if err != nil {
+		return nil, fmt.Errorf("create web renderer: %w", err)
+	}
+
 	// Register routes.
-	router.RegisterRoutes(mux, router.Deps{Q: q})
+	if err := router.RegisterRoutes(
+		mux,
+		router.Deps{
+			Q:        q,
+			Renderer: renderer,
+		},
+	); err != nil {
+		return nil, fmt.Errorf("register routes: %w", err)
+	}
 
 	return &App{
 		cfg: cfg,

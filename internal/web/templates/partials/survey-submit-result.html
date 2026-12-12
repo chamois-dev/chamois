@@ -1,0 +1,8 @@
+{{ define "survey-submit-result" }} 
+{{ if .IsSuccessful }}
+	<p class="text-green-600">Survey submitted successfully!</p>
+{{ else }}
+	<p class="text-red-600">Failed to submit survey. Please try again.</p>
+{{ end }}
+<a href="/">Back</a>
+{{ end }}
