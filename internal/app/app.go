@@ -9,6 +9,7 @@ import (
 	"github.com/chamois-dev/chamois/internal/config"
 	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/router"
+	"github.com/chamois-dev/chamois/internal/survey"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
@@ -59,8 +60,7 @@ func New() (*App, error) {
 	if err := router.RegisterRoutes(
 		mux,
 		router.Deps{
-			Q:        q,
-			Renderer: renderer,
+			Survey: survey.Deps{Q: q, Renderer: renderer},
 		},
 	); err != nil {
 		return nil, fmt.Errorf("register routes: %w", err)
