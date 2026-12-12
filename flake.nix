@@ -16,6 +16,8 @@
       devShells.${system}.default = pkgs.mkShell {
         buildInputs = with pkgs; [
           bibtex-tidy
+          go
+          just
         ];
       };
     };
