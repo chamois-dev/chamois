@@ -11,17 +11,17 @@ import (
 	models "github.com/chamois-dev/chamois/internal/model"
 )
 
-const getUserByID = `-- name: GetUserByID :one
+const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT
     id, username, password
 FROM
     user
 WHERE
-    id = ?
+    username = ?
 `
 
-func (q *Queries) GetUserByID(ctx context.Context, id int64) (models.User, error) {
-	row := q.db.QueryRowContext(ctx, getUserByID, id)
+func (q *Queries) GetUserByUsername(ctx context.Context, username string) (models.User, error) {
+	row := q.db.QueryRowContext(ctx, getUserByUsername, username)
 	var i models.User
 	err := row.Scan(&i.ID, &i.Username, &i.Password)
 	return i, err

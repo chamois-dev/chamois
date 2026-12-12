@@ -1,0 +1,52 @@
+package auth
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/chamois-dev/chamois/internal/repository"
+	"github.com/chamois-dev/chamois/internal/session"
+	"golang.org/x/crypto/bcrypt"
+)
+
+const dummyPassword = "$2a$10$UEqy0AAug6yVyoxPviGK5.YDppMXaawN9arpOW07tAqZkTolBmZby"
+
+type Deps struct {
+	Q          *repository.Queries
+	SessionSvc *session.Service
+}
+
+type Service struct {
+	q *repository.Queries
+}
+
+func NewService(deps Deps) *Service {
+	return &Service{
+		q: deps.Q,
+	}
+}
+
+// Authenticate authenticates the username and password.
+func (s *Service) Authenticate(ctx context.Context, username, password string) (int64, error) {
+	user, err := s.q.GetUserByUsername(ctx, username)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			// Avoid time difference.
+			_ = bcrypt.CompareHashAndPassword([]byte(dummyPassword), []byte(password))
+			return 0, ErrForbidden
+		}
+
+		return 0, fmt.Errorf("query user: %w", err)
+	}
+
+	if err := bcrypt.CompareHashAndPassword(
+		[]byte(user.Password),
+		[]byte(password),
+	); err != nil {
+		return 0, ErrForbidden
+	}
+
+	return user.ID, nil
+}
