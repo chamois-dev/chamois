@@ -6,6 +6,8 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
+	"log/slog"
+	"net/http"
 	"path/filepath"
 	"strings"
 )
@@ -96,6 +98,15 @@ func (r *Renderer) RenderPage(w io.Writer, name string, data any) error {
 	}
 
 	return safeRender(w, tmpl, "base", data)
+}
+
+// RenderErrorPage renders a page with a status code and an error message.
+func (r *Renderer) RenderErrorPage(w http.ResponseWriter, status int, msg string) {
+	view := struct{ Err string }{Err: msg}
+	w.WriteHeader(status)
+	if err := r.RenderPage(w, "error", view); err != nil {
+		slog.Error("failed to render error page", "msg", msg, "err", err)
+	}
 }
 
 // RenderPartial renders a partial in `templates/partials/`.
