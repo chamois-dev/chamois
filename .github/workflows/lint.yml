@@ -1,0 +1,53 @@
+name: Lint
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: "go.mod"
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16
+
+      - name: Check Go Code Format
+        run: |
+          files="$(go tool gofumpt -l -extra .)"
+
+          if [[ -n "$files" ]]; then
+            echo "::error::unformatted files:"
+            printf '%s\n' "$files"
+
+            echo "::group::gofumpt diff"
+            go tool gofumpt -d -extra .
+            echo "::endgroup::"
+
+            exit 1
+          fi
+
+      - name: Check Go Template Format
+        run: |
+          files="$(go tool gotmplfmt -l ./internal/web/templates)"
+
+          if [[ -n "$files" ]]; then
+            echo "::error::unformatted files:"
+            printf '%s\n' "$files"
+
+            echo "::group::gotmplfmt diff"
+            go tool gotmplfmt -d ./internal/web/templates
+            echo "::endgroup::"
+
+            exit 1
+          fi

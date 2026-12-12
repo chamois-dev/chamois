@@ -12,6 +12,11 @@ import (
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
+// Version can be injected through
+// -ldflags "-X github.com/chamois-dev/chamois/internal/app.Version=${VERSION}"
+// when running `go build`.
+var Version = "dev"
+
 type App struct {
 	cfg *config.Config
 	mux *http.ServeMux
@@ -26,6 +31,9 @@ func New() (*App, error) {
 
 	// Setup default logger.
 	initLogger(cfg)
+
+	// Display version information.
+	slog.Info("start chamois server", "version", Version)
 
 	// Create data directory.
 	if err := initDataDir(cfg.DataDir); err != nil {
