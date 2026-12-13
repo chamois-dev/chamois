@@ -91,7 +91,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 	data, err := h.svc.Index(r.Context())
 	if err != nil {
 		slog.Error("failed to get index data", "err", err)
-		h.renderer.RenderErrorPage(
+		h.renderer.RenderErrorPartial(
 			w,
 			http.StatusInternalServerError,
 			"Internal server error",
@@ -105,7 +105,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 			"data", data,
 			"err", err,
 		)
-		h.renderer.RenderErrorPage(
+		h.renderer.RenderErrorPartial(
 			w,
 			http.StatusInternalServerError,
 			"Internal server error",
