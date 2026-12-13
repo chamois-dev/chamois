@@ -99,7 +99,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.renderer.RenderPage(w, "index", data); err != nil {
+	if err := h.renderer.RenderPage(w, r, "index", data); err != nil {
 		slog.Error(
 			"failed to render index page",
 			"data", data,

@@ -78,7 +78,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 // LoginPage serves the login page.
 func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
-	if err := h.renderer.RenderPage(w, "login", nil); err != nil {
+	if err := h.renderer.RenderPage(w, r, "login", nil); err != nil {
 		slog.Error("failed to render login page", "err", err)
 		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -116,7 +116,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 // RegisterPage serves the register page.
 func (h *Handler) RegisterPage(w http.ResponseWriter, r *http.Request) {
-	if err := h.renderer.RenderPage(w, "register", nil); err != nil {
+	if err := h.renderer.RenderPage(w, r, "register", nil); err != nil {
 		slog.Error("failed to render login page", "err", err)
 		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
 		return

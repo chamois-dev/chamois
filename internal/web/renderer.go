@@ -10,11 +10,18 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+
+	"github.com/chamois-dev/chamois/internal/middleware"
 )
 
 type Renderer struct {
 	pages    map[string]*template.Template
 	partials map[string]*template.Template
+}
+
+type PageData struct {
+	IsAuthenticated bool
+	Data            any
 }
 
 func NewRenderer() (*Renderer, error) {
@@ -102,13 +109,19 @@ func NewRenderer() (*Renderer, error) {
 }
 
 // RenderPage renders a page in `templates/pages/`.
-func (r *Renderer) RenderPage(w io.Writer, name string, data any) error {
+func (r *Renderer) RenderPage(w io.Writer, req *http.Request, name string, data any) error {
 	tmpl, ok := r.pages[name]
 	if !ok {
 		return fmt.Errorf("template %q not found", name)
 	}
 
-	return safeRender(w, tmpl, "base", data)
+	info, ok := middleware.CtxAuthInfo(req.Context())
+	pageData := PageData{
+		IsAuthenticated: ok && info.Authenticated,
+		Data:            data,
+	}
+
+	return safeRender(w, tmpl, "base", pageData)
 }
 
 // RenderErrorPartial renders a page with a status code and an error message.
