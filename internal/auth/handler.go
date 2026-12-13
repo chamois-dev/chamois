@@ -27,13 +27,11 @@ func NewHandler(deps Deps) *Handler {
 
 // Login handles login requests.
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil {
+	username, password, err := parseUserPasswordForm(r)
+	if err != nil {
 		h.renderer.RenderErrorPartial(w, http.StatusBadRequest, "Bad request")
 		return
 	}
-
-	username := r.PostFormValue("username")
-	password := r.PostFormValue("password")
 
 	slog.Debug("receive login request", "username", username)
 
@@ -80,4 +78,45 @@ func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
 		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
+}
+
+// Register handles user registration request.
+func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
+	username, password, err := parseUserPasswordForm(r)
+	if err != nil {
+		h.renderer.RenderErrorPartial(w, http.StatusBadRequest, "Bad request")
+		return
+	}
+
+	slog.Debug("receive register request", "username", username)
+
+	if err := h.svc.Register(
+		r.Context(),
+		username,
+		password,
+	); err != nil {
+		switch {
+		case errors.Is(err, ErrUserExists):
+			h.renderer.RenderErrorPartial(w, http.StatusConflict, "User exists")
+		default:
+			h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
+		}
+		slog.Error("failed to register user", "username", username, "err", err)
+		return
+	}
+
+	htmx.Redirect(w, "/login", http.StatusSeeOther)
+	slog.Info("user registerd", "username", username)
+}
+
+// parseUserPasswordForm is a helper to parse username and password from request form.
+// It returns error when receiving a malformed form.
+func parseUserPasswordForm(r *http.Request) (username, password string, err error) {
+	if err = r.ParseForm(); err != nil {
+		return "", "", err
+	}
+	username = r.PostFormValue("username")
+	password = r.PostFormValue("password")
+
+	return username, password, nil
 }
