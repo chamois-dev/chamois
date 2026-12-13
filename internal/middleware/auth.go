@@ -11,8 +11,9 @@ import (
 
 // AuthInfo holds authentication information.
 type AuthInfo struct {
-	UserID    int64
-	SessionID string
+	UserID        int64
+	SessionID     string
+	Authenticated bool
 }
 
 // authInfoKey is the context key of `AuthInfo`.
@@ -45,8 +46,42 @@ func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
 		}
 
 		info := AuthInfo{
-			UserID:    s.UserID,
-			SessionID: sessionID,
+			UserID:        s.UserID,
+			SessionID:     sessionID,
+			Authenticated: true,
+		}
+
+		// Add authentication information to context.
+		ctx := context.WithValue(r.Context(), authInfoKey{}, info)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+// OptionalAuth adds user information to context for frontend rendering.
+func (m *AuthMiddleware) OptionalAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		info := AuthInfo{Authenticated: false}
+
+		// Lookup the session at first.
+		sessionCookie, err := r.Cookie("session_id")
+		if err != nil {
+			ctx := context.WithValue(r.Context(), authInfoKey{}, info)
+			next.ServeHTTP(w, r.WithContext(ctx))
+			return
+		}
+
+		sessionID := sessionCookie.Value
+		s, err := m.sessionSvc.Get(r.Context(), sessionID)
+		if err != nil {
+			ctx := context.WithValue(r.Context(), authInfoKey{}, info)
+			next.ServeHTTP(w, r.WithContext(ctx))
+			return
+		}
+
+		info = AuthInfo{
+			UserID:        s.UserID,
+			SessionID:     sessionID,
+			Authenticated: true,
 		}
 
 		// Add authentication information to context.
