@@ -1,13 +1,26 @@
 package auth
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/chamois-dev/chamois/internal/middleware"
+)
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /login", h.Login)
-	mux.HandleFunc("GET /login", h.LoginPage)
+	mux.Handle("GET /login", middleware.Chain(
+		http.HandlerFunc(h.LoginPage),
+		h.authMiddleware.OptionalAuth,
+	))
 
 	mux.HandleFunc("POST /register", h.Register)
-	mux.HandleFunc("GET /register", h.RegisterPage)
+	mux.Handle("GET /register", middleware.Chain(
+		http.HandlerFunc(h.RegisterPage),
+		h.authMiddleware.OptionalAuth,
+	))
 
-	mux.Handle("POST /logout", h.authMiddleware.Auth(http.HandlerFunc(h.Logout)))
+	mux.Handle("POST /logout", middleware.Chain(
+		http.HandlerFunc(h.Logout),
+		h.authMiddleware.Auth,
+	))
 }
