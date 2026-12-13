@@ -67,7 +67,7 @@ func New() (*App, error) {
 	if err := router.RegisterRoutes(
 		mux,
 		router.Deps{
-			Survey: survey.Deps{Q: q, Renderer: renderer},
+			Survey: survey.Deps{Q: q, Renderer: renderer, AuthMiddleware: authMiddleware},
 			Auth:   auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
 		},
 	); err != nil {

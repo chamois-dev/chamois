@@ -5,18 +5,21 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type Handler struct {
-	svc      *Service
-	renderer *web.Renderer
+	svc            *Service
+	renderer       *web.Renderer
+	authMiddleware *middleware.AuthMiddleware
 }
 
 func NewHandler(deps Deps) *Handler {
 	return &Handler{
-		svc:      NewService(deps),
-		renderer: deps.Renderer,
+		svc:            NewService(deps),
+		renderer:       deps.Renderer,
+		authMiddleware: deps.AuthMiddleware,
 	}
 }
 
