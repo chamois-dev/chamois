@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/session"
 	"github.com/chamois-dev/chamois/internal/web"
@@ -51,4 +52,25 @@ func (s *Service) Authenticate(ctx context.Context, username, password string) (
 	}
 
 	return user.ID, nil
+}
+
+// Register registers a new user.
+func (s *Service) Register(ctx context.Context, username, password string) error {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+
+	if err := s.q.CreateUser(ctx, &repository.CreateUserParams{
+		Username: username,
+		Password: string(hashedPassword),
+	}); err != nil {
+		if errors.Is(database.WrapDBError(err), database.ErrUniqueConstraint) {
+			return fmt.Errorf("%w: %v", ErrUserExists, username)
+		}
+
+		return fmt.Errorf("create user: %w", err)
+	}
+
+	return nil
 }

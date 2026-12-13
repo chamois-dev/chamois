@@ -11,6 +11,21 @@ import (
 	models "github.com/chamois-dev/chamois/internal/model"
 )
 
+const createUser = `-- name: CreateUser :exec
+INSERT INTO user (username, password)
+    VALUES (?, ?)
+`
+
+type CreateUserParams struct {
+	Username string `db:"username"`
+	Password string `db:"password"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg *CreateUserParams) error {
+	_, err := q.db.ExecContext(ctx, createUser, arg.Username, arg.Password)
+	return err
+}
+
 const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT
     id, username, password
