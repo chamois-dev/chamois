@@ -36,3 +36,34 @@ func (q *Queries) CreateSession(ctx context.Context, arg *CreateSessionParams) (
 	)
 	return i, err
 }
+
+const deleteSessionByID = `-- name: DeleteSessionByID :exec
+DELETE FROM session
+WHERE id = ?
+`
+
+func (q *Queries) DeleteSessionByID(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteSessionByID, id)
+	return err
+}
+
+const getSessionByID = `-- name: GetSessionByID :one
+SELECT
+    id, user_id, expires_at, created_at
+FROM
+    session
+WHERE
+    id = ?
+`
+
+func (q *Queries) GetSessionByID(ctx context.Context, id string) (models.Session, error) {
+	row := q.db.QueryRowContext(ctx, getSessionByID, id)
+	var i models.Session
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}

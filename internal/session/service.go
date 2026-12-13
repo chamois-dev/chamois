@@ -4,10 +4,12 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/chamois-dev/chamois/internal/config"
+	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/model"
 	"github.com/chamois-dev/chamois/internal/repository"
 )
@@ -48,6 +50,38 @@ func (s *Service) Create(ctx context.Context, userID int64) (*model.Session, err
 	}
 
 	return &session, nil
+}
+
+// Get returns a session. If the session does not exist, or the session is expired,
+// `ErrSessionNotFound` is returned.
+func (s *Service) Get(ctx context.Context, sessionID string) (*model.Session, error) {
+	session, err := s.q.GetSessionByID(ctx, sessionID)
+	if err != nil {
+		if errors.Is(database.WrapDBError(err), database.ErrNoRecord) {
+			return nil, ErrSessionNotFound
+		}
+
+		return nil, fmt.Errorf("query session: %w", err)
+	}
+
+	// Check if the session is expired.
+	if !time.Now().Before(session.ExpiresAt) {
+		if err := s.Delete(ctx, sessionID); err != nil {
+			return nil, err
+		}
+		return nil, ErrSessionNotFound
+	}
+
+	return &session, nil
+}
+
+// Delete deletes a session.
+func (s *Service) Delete(ctx context.Context, sessionID string) error {
+	err := s.q.DeleteSessionByID(ctx, sessionID)
+	if err != nil {
+		return fmt.Errorf("delete session %v: %w", sessionID, err)
+	}
+	return nil
 }
 
 // generateID generates a session ID with length 32.
