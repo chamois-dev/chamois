@@ -109,6 +109,15 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	slog.Info("user registerd", "username", username)
 }
 
+// RegisterPage serves the register page.
+func (h *Handler) RegisterPage(w http.ResponseWriter, r *http.Request) {
+	if err := h.renderer.RenderPage(w, "register", nil); err != nil {
+		slog.Error("failed to render login page", "err", err)
+		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+}
+
 // parseUserPasswordForm is a helper to parse username and password from request form.
 // It returns error when receiving a malformed form.
 func parseUserPasswordForm(r *http.Request) (username, password string, err error) {
