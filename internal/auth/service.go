@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chamois-dev/chamois/internal/database"
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/session"
 	"github.com/chamois-dev/chamois/internal/web"
@@ -16,18 +17,21 @@ import (
 const dummyPassword = "$2a$10$UEqy0AAug6yVyoxPviGK5.YDppMXaawN9arpOW07tAqZkTolBmZby"
 
 type Deps struct {
-	Q          *repository.Queries
-	SessionSvc *session.Service
-	Renderer   *web.Renderer
+	Q              *repository.Queries
+	SessionSvc     *session.Service
+	Renderer       *web.Renderer
+	AuthMiddleware *middleware.AuthMiddleware
 }
 
 type Service struct {
-	q *repository.Queries
+	q          *repository.Queries
+	sessionSvc *session.Service
 }
 
 func NewService(deps Deps) *Service {
 	return &Service{
-		q: deps.Q,
+		q:          deps.Q,
+		sessionSvc: deps.SessionSvc,
 	}
 }
 
@@ -72,5 +76,13 @@ func (s *Service) Register(ctx context.Context, username, password string) error
 		return fmt.Errorf("create user: %w", err)
 	}
 
+	return nil
+}
+
+// Logout logouts a user by its session ID.
+func (s *Service) Logout(ctx context.Context, sessionID string) error {
+	if err := s.sessionSvc.Delete(ctx, sessionID); err != nil {
+		return fmt.Errorf("delete session: %w", err)
+	}
 	return nil
 }

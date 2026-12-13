@@ -7,21 +7,26 @@ import (
 	"time"
 
 	"github.com/chamois-dev/chamois/internal/htmx"
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/session"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
+const sessionIDCookieKey = "session_id"
+
 type Handler struct {
-	svc        *Service
-	sessionSvc *session.Service
-	renderer   *web.Renderer
+	svc            *Service
+	sessionSvc     *session.Service
+	renderer       *web.Renderer
+	authMiddleware *middleware.AuthMiddleware
 }
 
 func NewHandler(deps Deps) *Handler {
 	return &Handler{
-		svc:        NewService(deps),
-		sessionSvc: deps.SessionSvc,
-		renderer:   deps.Renderer,
+		svc:            NewService(deps),
+		sessionSvc:     deps.SessionSvc,
+		renderer:       deps.Renderer,
+		authMiddleware: deps.AuthMiddleware,
 	}
 }
 
@@ -61,7 +66,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	// Set session cookie.
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_id",
+		Name:     sessionIDCookieKey,
 		Value:    session.ID,
 		HttpOnly: true,
 		Path:     "/",
@@ -116,6 +121,34 @@ func (h *Handler) RegisterPage(w http.ResponseWriter, r *http.Request) {
 		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
+}
+
+// Logout handles user logout request.
+// This is guarded by auth middleware.
+func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
+	info, ok := middleware.CtxAuthInfo(r.Context())
+	if !ok {
+		h.renderer.RenderErrorPartial(w, http.StatusBadRequest, "Bad request")
+		return
+	}
+
+	if err := h.svc.Logout(r.Context(), info.SessionID); err != nil {
+		h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
+		slog.Error("failed to logout", "err", err)
+		return
+	}
+
+	// Unset session ID cookie.
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionIDCookieKey,
+		Value:    "",
+		Path:     "",
+		MaxAge:   -1,
+		Expires:  time.Unix(1, 0),
+		HttpOnly: true,
+	})
+	htmx.Redirect(w, "/", http.StatusSeeOther)
+	slog.Info("user logout", "userID", info.UserID)
 }
 
 // parseUserPasswordForm is a helper to parse username and password from request form.

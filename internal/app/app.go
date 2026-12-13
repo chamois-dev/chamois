@@ -9,6 +9,7 @@ import (
 	"github.com/chamois-dev/chamois/internal/auth"
 	"github.com/chamois-dev/chamois/internal/config"
 	"github.com/chamois-dev/chamois/internal/database"
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/router"
 	"github.com/chamois-dev/chamois/internal/session"
 	"github.com/chamois-dev/chamois/internal/survey"
@@ -60,13 +61,14 @@ func New() (*App, error) {
 
 	// Create session service.
 	sessionSvc := session.NewService(session.Deps{Q: q, Cfg: cfg})
+	authMiddleware := middleware.NewAuthMiddleware(sessionSvc)
 
 	// Register routes.
 	if err := router.RegisterRoutes(
 		mux,
 		router.Deps{
 			Survey: survey.Deps{Q: q, Renderer: renderer},
-			Auth:   auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc},
+			Auth:   auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
 		},
 	); err != nil {
 		return nil, fmt.Errorf("register routes: %w", err)
