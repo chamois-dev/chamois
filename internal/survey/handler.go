@@ -12,7 +12,7 @@ import (
 type Handler struct {
 	svc            *Service
 	renderer       *web.Renderer
-	authMiddleware *middleware.AuthMiddleware
+	authMiddleware *middleware.Auth
 }
 
 func NewHandler(deps Deps) *Handler {

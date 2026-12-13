@@ -13,7 +13,7 @@ import (
 type Deps struct {
 	Q              *repository.Queries
 	Renderer       *web.Renderer
-	AuthMiddleware *middleware.AuthMiddleware
+	AuthMiddleware *middleware.Auth
 }
 
 type Service struct {

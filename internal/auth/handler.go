@@ -18,7 +18,7 @@ type Handler struct {
 	svc            *Service
 	sessionSvc     *session.Service
 	renderer       *web.Renderer
-	authMiddleware *middleware.AuthMiddleware
+	authMiddleware *middleware.Auth
 }
 
 func NewHandler(deps Deps) *Handler {

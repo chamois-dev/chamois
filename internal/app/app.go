@@ -61,7 +61,7 @@ func New() (*App, error) {
 
 	// Create session service.
 	sessionSvc := session.NewService(session.Deps{Q: q, Cfg: cfg})
-	authMiddleware := middleware.NewAuthMiddleware(sessionSvc)
+	authMiddleware := middleware.NewAuth(sessionSvc)
 
 	// Register routes.
 	if err := router.RegisterRoutes(

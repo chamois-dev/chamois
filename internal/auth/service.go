@@ -20,7 +20,7 @@ type Deps struct {
 	Q              *repository.Queries
 	SessionSvc     *session.Service
 	Renderer       *web.Renderer
-	AuthMiddleware *middleware.AuthMiddleware
+	AuthMiddleware *middleware.Auth
 }
 
 type Service struct {

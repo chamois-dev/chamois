@@ -19,17 +19,17 @@ type AuthInfo struct {
 // authInfoKey is the context key of `AuthInfo`.
 type authInfoKey struct{}
 
-type AuthMiddleware struct {
+type Auth struct {
 	sessionSvc *session.Service
 }
 
-func NewAuthMiddleware(sessionSvc *session.Service) *AuthMiddleware {
-	return &AuthMiddleware{sessionSvc: sessionSvc}
+func NewAuth(sessionSvc *session.Service) *Auth {
+	return &Auth{sessionSvc: sessionSvc}
 }
 
 // Auth looks up a session at first. If the session is invalid, it redirects to `/login`.
 // If the session is valid, it constructs `AuthInfo` and adds it to context.
-func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
+func (m *Auth) Auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Lookup the session at first.
 		sessionCookie, err := r.Cookie("session_id")
@@ -58,7 +58,7 @@ func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
 }
 
 // OptionalAuth adds user information to context for frontend rendering.
-func (m *AuthMiddleware) OptionalAuth(next http.Handler) http.Handler {
+func (m *Auth) OptionalAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		info := AuthInfo{Authenticated: false}
 
