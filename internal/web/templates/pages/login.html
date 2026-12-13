@@ -1,0 +1,26 @@
+{{ define "content" }}
+<form
+	hx-post="/login"
+	class="flex flex-col items-center justify-center gap-2"
+>
+	<label for="username">
+		Username:
+		<input
+			type="text"
+			name="username"
+			id="username"
+			class="border border-black"
+		/>
+	</label>
+	<label for="password">
+		Password:
+		<input
+			type="password"
+			name="password"
+			id="password"
+			class="border border-black"
+		/>
+	</label>
+	<input type="submit" value="Submit" />
+</form>
+{{ end }}
