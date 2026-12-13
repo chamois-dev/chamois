@@ -8,6 +8,7 @@ import (
 
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/session"
+	"github.com/chamois-dev/chamois/internal/web"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -16,6 +17,7 @@ const dummyPassword = "$2a$10$UEqy0AAug6yVyoxPviGK5.YDppMXaawN9arpOW07tAqZkTolBm
 type Deps struct {
 	Q          *repository.Queries
 	SessionSvc *session.Service
+	Renderer   *web.Renderer
 }
 
 type Service struct {
