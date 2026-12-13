@@ -40,6 +40,16 @@ func NewRenderer() (*Renderer, error) {
 
 	renderer := &Renderer{}
 
+	funcMap := template.FuncMap{
+		"dict": func(values ...any) map[string]any {
+			result := make(map[string]any)
+			for i := 0; i < len(values); i += 2 {
+				result[values[i].(string)] = values[i+1]
+			}
+			return result
+		},
+	}
+
 	newTmpls := func(
 		parts []string,
 		src ...[]string,
@@ -61,6 +71,7 @@ func NewRenderer() (*Renderer, error) {
 			files = append(files, part)
 
 			tmpl, err := template.New(filepath.Base(part)).
+				Funcs(funcMap).
 				Option("missingkey=error").
 				ParseFS(fsys, files...)
 			if err != nil {
