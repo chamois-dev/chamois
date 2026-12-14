@@ -8,6 +8,7 @@ import (
 
 	"github.com/chamois-dev/chamois/internal/auth"
 	"github.com/chamois-dev/chamois/internal/config"
+	"github.com/chamois-dev/chamois/internal/dashboard"
 	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/router"
@@ -67,8 +68,9 @@ func New() (*App, error) {
 	if err := router.RegisterRoutes(
 		mux,
 		router.Deps{
-			Survey: survey.Deps{Q: q, Renderer: renderer, AuthMiddleware: authMiddleware},
-			Auth:   auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
+			Survey:    survey.Deps{Q: q, Renderer: renderer, AuthMiddleware: authMiddleware},
+			Auth:      auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
+			Dashboard: dashboard.Deps{Renderer: renderer, AuthMiddleware: authMiddleware},
 		},
 	); err != nil {
 		return nil, fmt.Errorf("register routes: %w", err)
