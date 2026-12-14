@@ -34,14 +34,14 @@ func (m *Auth) Auth(next http.Handler) http.Handler {
 		// Lookup the session at first.
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			htmx.Redirect(w, "/login", http.StatusSeeOther)
+			htmx.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
 
 		sessionID := sessionCookie.Value
 		s, err := m.sessionSvc.Get(r.Context(), sessionID)
 		if err != nil {
-			htmx.Redirect(w, "/login", http.StatusSeeOther)
+			htmx.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
 

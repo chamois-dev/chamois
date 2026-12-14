@@ -4,8 +4,13 @@ import (
 	"net/http"
 )
 
-// Redirect handles redirection in HTMX's way.
-func Redirect(w http.ResponseWriter, u string, status int) {
-	w.Header().Set("HX-Redirect", u)
-	w.WriteHeader(status)
+// Redirect handles htmx and http redirection.
+func Redirect(w http.ResponseWriter, r *http.Request, u string, status int) {
+	if r.Header.Get("HX-Request") == "true" {
+		w.Header().Set("HX-Redirect", u)
+		w.WriteHeader(status)
+		return
+	}
+
+	http.Redirect(w, r, u, status)
 }
