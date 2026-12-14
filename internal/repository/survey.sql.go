@@ -21,7 +21,7 @@ func (q *Queries) CreateSurvey(ctx context.Context, rating string) error {
 	return err
 }
 
-const getRecordByID = `-- name: GetRecordByID :one
+const getSurveyByID = `-- name: GetSurveyByID :one
 SELECT
     id, rating, created_at
 FROM
@@ -30,8 +30,8 @@ WHERE
     id = ?
 `
 
-func (q *Queries) GetRecordByID(ctx context.Context, id int64) (models.Survey, error) {
-	row := q.db.QueryRowContext(ctx, getRecordByID, id)
+func (q *Queries) GetSurveyByID(ctx context.Context, id int64) (models.Survey, error) {
+	row := q.db.QueryRowContext(ctx, getSurveyByID, id)
 	var i models.Survey
 	err := row.Scan(&i.ID, &i.Rating, &i.CreatedAt)
 	return i, err
