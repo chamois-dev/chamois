@@ -9,6 +9,10 @@ import (
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /surveys", h.Create)
+	mux.Handle("GET /survey", middleware.Chain(
+		http.HandlerFunc(h.QueryByID),
+		h.authMiddleware.Auth,
+	))
 
 	mux.Handle("GET /", middleware.Chain(
 		http.HandlerFunc(h.Index),
