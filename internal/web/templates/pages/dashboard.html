@@ -1,0 +1,15 @@
+{{ define "content" }}
+<label for="survey-query">
+	ID:
+	<input
+		name="id"
+		type="number"
+		hx-get="/survey"
+		hx-target="#result"
+		id="survey-query"
+		class="border"
+	/>
+</label>
+
+<div id="result"></div>
+{{ end }}
