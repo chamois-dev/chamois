@@ -2,10 +2,13 @@ package survey
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 
+	"github.com/chamois-dev/chamois/internal/database"
 	"github.com/chamois-dev/chamois/internal/middleware"
+	"github.com/chamois-dev/chamois/internal/model"
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/web"
 )
@@ -58,4 +61,19 @@ func (s *Service) Index(ctx context.Context) (*IndexView, error) {
 	return &IndexView{
 		Names: ratings,
 	}, nil
+}
+
+// QueryByID queries a survey record by ID. If the survey does not exist,
+// it returns `ErrSurveyNotFound`.
+func (s *Service) QueryByID(ctx context.Context, id int64) (*model.Survey, error) {
+	survey, err := s.q.GetSurveyByID(ctx, id)
+	if err != nil {
+		if errors.Is(database.WrapDBError(err), database.ErrNoRecord) {
+			return nil, fmt.Errorf("%w: %d", ErrSurveyNotFound, id)
+		}
+
+		return nil, fmt.Errorf("query survey %v: %w", id, err)
+	}
+
+	return &survey, nil
 }

@@ -1,4 +1,4 @@
--- name: GetRecordByID :one
+-- name: GetSurveyByID :one
 SELECT
     *
 FROM
