@@ -85,3 +85,43 @@ Therefore, other values cannot be stored in it.
   Shared copies are replaced with objects in a storage bucket, with access controlled by IAM.
 \end{itemize}
 \subsubsection{Demonstrated and Proposed Features}
+Prototype verification verifies the program's own behavior, whether the score is accepted, 
+whether the data is retained after a restart, whether the request is logged, and whether the export is available. 
+Cloud-based solutions involve who manages the resources, including computing platforms, database services, object storage, identity, and monitoring. 
+Since there are no local equivalents for these managed services, this aspect remains at the conceptual/architectural level and has not been replicated in the local environment. 
+Table~\ref{tab:c1-demonstrated} records where that line falls.
+
+\begin{table}[H]
+  \centering
+  \caption{Features demonstrated on the local prototype and features proposed for the cloud}
+  \label{tab:c1-demonstrated}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.44\textwidth}|>{\raggedright\arraybackslash}p{0.44\textwidth}|}
+    \hline
+    \textbf{Demonstrated locally} & \textbf{Proposed for the cloud} \\
+    \hline
+    Ratings limited to the three stored values; other values rejected with HTTP 400 &
+    Cloud Run service in \texttt{asia-southeast1} built from the container image \\
+    \hline
+    Responses stored in SQLite and still present after restart &
+    Cloud SQL for PostgreSQL replacing the SQLite file \\
+    \hline
+    Request outcomes written to standard output &
+    Cloud Logging collecting logs for later query \\
+    \hline
+    One day's responses exported to CSV from the dashboard &
+    Cloud Scheduler and a Cloud Run Job writing the daily CSV to Cloud Storage \\
+    \hline
+    CSV uploaded to XMDrive as the shared copy &
+    The shared copy held as an object in the bucket, accessed through IAM \\
+    \hline
+    Accounts register themselves and sign in; any signed-in account can query &
+    Accounts created by an administrator, deployment permissions in IAM, private
+    bucket and database \\
+    \hline
+    One process on one machine &
+    Autoscaling from zero to five instances with Cloud Monitoring alerts \\
+    \hline
+  \end{tabular}
+\end{table}
