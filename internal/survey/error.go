@@ -2,5 +2,9 @@ package survey
 
 import "errors"
 
-// ErrInvalidRating distinguishes that a rating is invalid.
-var ErrInvalidRating = errors.New("invalid rating")
+var (
+	// ErrInvalidRating distinguishes that a rating is invalid.
+	ErrInvalidRating = errors.New("invalid rating")
+	// ErrSurveyNotFound is returned when survey query is not found.
+	ErrSurveyNotFound = errors.New("survey not found")
+)

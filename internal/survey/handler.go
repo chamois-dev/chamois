@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/web"
@@ -115,4 +116,55 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		)
 		return
 	}
+}
+
+// QueryByID handles survey query requests.
+func (h *Handler) QueryByID(w http.ResponseWriter, r *http.Request) {
+	// Extract ID from the GET query.
+	idStr := r.URL.Query().Get("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		slog.Error("failed to convert survey ID", "id", idStr, "err", err)
+		h.renderer.RenderErrorPartial(w, http.StatusBadRequest, "Bad request")
+		return
+	}
+
+	view := QueryResultView{
+		Found: false,
+	}
+
+	renderResult := func(status int) {
+		w.WriteHeader(status)
+		if err := h.renderer.RenderPartial(
+			w,
+			"survey-query-result",
+			"survey-query-result",
+			view,
+		); err != nil {
+			slog.Error("failed to render survey query result", "err", err)
+		}
+	}
+
+	survey, err := h.svc.QueryByID(r.Context(), int64(id))
+	if err != nil {
+		switch {
+		case errors.Is(err, ErrSurveyNotFound):
+			renderResult(http.StatusNotFound)
+		default:
+			h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
+		}
+
+		slog.Error("failed to query survey record", "id", id, "err", err)
+		return
+	}
+
+	view = QueryResultView{
+		ID:        survey.ID,
+		Rating:    survey.Rating,
+		CreatedAt: survey.CreatedAt,
+		Found:     true,
+	}
+
+	renderResult(http.StatusOK)
+	slog.Debug("query survey by ID successfully", "id", survey.ID)
 }

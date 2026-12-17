@@ -1,0 +1,11 @@
+{{ define "survey-query-result" }}
+{{ if .Found }}
+	<ul>
+		<li><strong>ID:</strong> {{ .ID }}</li>
+		<li><strong>Rating:</strong> {{ .Rating }}</li>
+		<li><strong>Created At:</strong> {{ .CreatedAt }}</li>
+	</ul>
+{{ else }}
+	<p>Survey not found</p>
+{{ end }}
+{{ end }}

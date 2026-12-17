@@ -35,7 +35,7 @@ func New() (*Config, error) {
 
 	return &Config{
 		DataDir:         stringEnvDefault(prefix+"DATA_DIR", "data/"),
-		DBName:          stringEnvDefault(prefix+"DB_PATH", "sqlite.db"),
+		DBName:          stringEnvDefault(prefix+"DB_NAME", "sqlite.db"),
 		LogLevel:        stringEnvDefault(prefix+"LOG_LEVEL", "INFO"),
 		Port:            stringEnvDefault(prefix+"PORT", "8080"),
 		SessionLifetime: sessionLifetime,

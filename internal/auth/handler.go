@@ -72,7 +72,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		MaxAge:   int(time.Until(session.ExpiresAt).Seconds()),
 	})
-	htmx.Redirect(w, "/", http.StatusSeeOther)
+	htmx.Redirect(w, r, "/", http.StatusSeeOther)
 	slog.Info("user login successfully", "username", username)
 }
 
@@ -110,7 +110,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	htmx.Redirect(w, "/login", http.StatusSeeOther)
+	htmx.Redirect(w, r, "/login", http.StatusSeeOther)
 	slog.Info("user registerd", "username", username)
 }
 
@@ -147,7 +147,7 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Unix(1, 0),
 		HttpOnly: true,
 	})
-	htmx.Redirect(w, "/", http.StatusSeeOther)
+	htmx.Redirect(w, r, "/", http.StatusSeeOther)
 	slog.Info("user logout", "userID", info.UserID)
 }
 
