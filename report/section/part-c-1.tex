@@ -61,5 +61,27 @@ Therefore, other values cannot be stored in it.
 \subsubsection{Local Demonstration}
 
 \subsubsection{Cloud Deployment Plan}
-
+\begin{itemize}
+  \item \textbf{Hosting:} The application is packaged into a container image and deployed to Cloud Run in asia-southeast1. 
+  It provides a public HTTPS entry point, replacing the process started locally via go run.
+  \item \textbf{Storage:} Replace the SQLite file with a Cloud SQL for PostgreSQL instance in the same region. 
+  The CSV files under data/ should be moved to a Cloud Storage bucket.
+  \item \textbf{Configuration:} The port, log level, and database connection are passed in via environment variables, and the database password is stored in Secret Manager. 
+  The minimum number of instances is set to 0, the maximum number of instances is set to 5, and the service runs under a dedicated service account.
+  \item \textbf{Access control:} The survey page remains public, and customer service is still logged in within the program, 
+  but the accounts are created by the administrator and self-registration is no longer available. 
+  Deployment permissions are set in the IAM role, and the storage bucket and database are not publicly accessible.
+  \item \textbf{Monitoring:} Logs written to standard output are collected by Cloud Logging. 
+  Cloud Monitoring provides the number of requests, error rate, and number of instances, and alerts when the number of instances approaches 5.
+  \item \textbf{Peak handling:} The peak load of the event was 50 requests per second for 10 minutes. 
+  Cloud Run will automatically increase the number of instances based on the number of requests. 
+  An instance can handle about 80 requests at the same time, so one or two instances are enough. 
+  Setting the instance limit to 5 allows for some margin and also prevents costs from spiraling out of control when traffic surges. 
+  After the event ends, the instance size will shrink to 0. The instance is not retained when there are no requests, 
+  so the first request after the activity starts will have to wait a few seconds for the instance to start. 
+  If you do not want this waiting time, you can keep an instance during the event.
+  \item \textbf{Replacement:} In the cloud, Cloud SQL replaces local SQLite files, 
+  Cloud Storage buckets replace locally saved CSV files, and daily scheduled tasks replace manual uploads to XMDrive. 
+  Shared copies are replaced with objects in a storage bucket, with access controlled by IAM.
+\end{itemize}
 \subsubsection{Demonstrated and Proposed Features}
