@@ -10,11 +10,18 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+
+	"github.com/chamois-dev/chamois/internal/middleware"
 )
 
 type Renderer struct {
 	pages    map[string]*template.Template
 	partials map[string]*template.Template
+}
+
+type PageData struct {
+	IsAuthenticated bool
+	Data            any
 }
 
 func NewRenderer() (*Renderer, error) {
@@ -40,6 +47,16 @@ func NewRenderer() (*Renderer, error) {
 
 	renderer := &Renderer{}
 
+	funcMap := template.FuncMap{
+		"dict": func(values ...any) map[string]any {
+			result := make(map[string]any)
+			for i := 0; i < len(values); i += 2 {
+				result[values[i].(string)] = values[i+1]
+			}
+			return result
+		},
+	}
+
 	newTmpls := func(
 		parts []string,
 		src ...[]string,
@@ -61,6 +78,7 @@ func NewRenderer() (*Renderer, error) {
 			files = append(files, part)
 
 			tmpl, err := template.New(filepath.Base(part)).
+				Funcs(funcMap).
 				Option("missingkey=error").
 				ParseFS(fsys, files...)
 			if err != nil {
@@ -91,20 +109,26 @@ func NewRenderer() (*Renderer, error) {
 }
 
 // RenderPage renders a page in `templates/pages/`.
-func (r *Renderer) RenderPage(w io.Writer, name string, data any) error {
+func (r *Renderer) RenderPage(w io.Writer, req *http.Request, name string, data any) error {
 	tmpl, ok := r.pages[name]
 	if !ok {
 		return fmt.Errorf("template %q not found", name)
 	}
 
-	return safeRender(w, tmpl, "base", data)
+	info, ok := middleware.CtxAuthInfo(req.Context())
+	pageData := PageData{
+		IsAuthenticated: ok && info.Authenticated,
+		Data:            data,
+	}
+
+	return safeRender(w, tmpl, "base", pageData)
 }
 
-// RenderErrorPage renders a page with a status code and an error message.
-func (r *Renderer) RenderErrorPage(w http.ResponseWriter, status int, msg string) {
+// RenderErrorPartial renders a page with a status code and an error message.
+func (r *Renderer) RenderErrorPartial(w http.ResponseWriter, status int, msg string) {
 	view := struct{ Err string }{Err: msg}
 	w.WriteHeader(status)
-	if err := r.RenderPage(w, "error", view); err != nil {
+	if err := r.RenderPartial(w, "error", "error", view); err != nil {
 		slog.Error("failed to render error page", "msg", msg, "err", err)
 	}
 }

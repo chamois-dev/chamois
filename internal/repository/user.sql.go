@@ -11,17 +11,32 @@ import (
 	models "github.com/chamois-dev/chamois/internal/model"
 )
 
-const getUserByID = `-- name: GetUserByID :one
+const createUser = `-- name: CreateUser :exec
+INSERT INTO user (username, password)
+    VALUES (?, ?)
+`
+
+type CreateUserParams struct {
+	Username string `db:"username"`
+	Password string `db:"password"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg *CreateUserParams) error {
+	_, err := q.db.ExecContext(ctx, createUser, arg.Username, arg.Password)
+	return err
+}
+
+const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT
     id, username, password
 FROM
     user
 WHERE
-    id = ?
+    username = ?
 `
 
-func (q *Queries) GetUserByID(ctx context.Context, id int64) (models.User, error) {
-	row := q.db.QueryRowContext(ctx, getUserByID, id)
+func (q *Queries) GetUserByUsername(ctx context.Context, username string) (models.User, error) {
+	row := q.db.QueryRowContext(ctx, getUserByUsername, username)
 	var i models.User
 	err := row.Scan(&i.ID, &i.Username, &i.Password)
 	return i, err

@@ -17,6 +17,13 @@ type Rating struct {
 	Name string `db:"name"`
 }
 
+type Session struct {
+	ID        string    `db:"id"`
+	UserID    int64     `db:"user_id"`
+	ExpiresAt time.Time `db:"expires_at"`
+	CreatedAt time.Time `db:"created_at"`
+}
+
 type Survey struct {
 	ID        int64     `db:"id"`
 	Rating    string    `db:"rating"`

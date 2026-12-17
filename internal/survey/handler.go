@@ -5,18 +5,21 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type Handler struct {
-	svc      *Service
-	renderer *web.Renderer
+	svc            *Service
+	renderer       *web.Renderer
+	authMiddleware *middleware.Auth
 }
 
 func NewHandler(deps Deps) *Handler {
 	return &Handler{
-		svc:      NewService(deps),
-		renderer: deps.Renderer,
+		svc:            NewService(deps),
+		renderer:       deps.Renderer,
+		authMiddleware: deps.AuthMiddleware,
 	}
 }
 
@@ -91,7 +94,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 	data, err := h.svc.Index(r.Context())
 	if err != nil {
 		slog.Error("failed to get index data", "err", err)
-		h.renderer.RenderErrorPage(
+		h.renderer.RenderErrorPartial(
 			w,
 			http.StatusInternalServerError,
 			"Internal server error",
@@ -99,13 +102,13 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.renderer.RenderPage(w, "index", data); err != nil {
+	if err := h.renderer.RenderPage(w, r, "index", data); err != nil {
 		slog.Error(
 			"failed to render index page",
 			"data", data,
 			"err", err,
 		)
-		h.renderer.RenderErrorPage(
+		h.renderer.RenderErrorPartial(
 			w,
 			http.StatusInternalServerError,
 			"Internal server error",

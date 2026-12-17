@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS survey (
     FOREIGN KEY (rating) REFERENCES rating (name)
 );
 
+CREATE TABLE IF NOT EXISTS session (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE CASCADE
+);
+
 -- Seed ratings.
 INSERT
     OR IGNORE INTO rating (name)

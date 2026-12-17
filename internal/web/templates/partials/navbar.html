@@ -4,7 +4,17 @@
 >
 	<div class="container flex justify-between items-center">
 		<a href="/">Home</a>
-		<a href="/login">Login</a>
+
+		<div class="flex justify-between items-center gap-4">
+			{{ if .IsAuthenticated }}
+				<form hx-post="/logout">
+					<input type="submit" value="Logout" />
+				</form>
+			{{ else }}
+				<a href="/register">Register</a>
+				<a href="/login">Login</a>
+			{{ end }}
+		</div>
 	</div>
 </nav>
 {{ end }}

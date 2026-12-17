@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/repository"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
 type Deps struct {
-	Q        *repository.Queries
-	Renderer *web.Renderer
+	Q              *repository.Queries
+	Renderer       *web.Renderer
+	AuthMiddleware *middleware.Auth
 }
 
 type Service struct {

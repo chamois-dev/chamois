@@ -6,9 +6,13 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/chamois-dev/chamois/internal/auth"
 	"github.com/chamois-dev/chamois/internal/config"
 	"github.com/chamois-dev/chamois/internal/database"
+	"github.com/chamois-dev/chamois/internal/middleware"
 	"github.com/chamois-dev/chamois/internal/router"
+	"github.com/chamois-dev/chamois/internal/session"
+	"github.com/chamois-dev/chamois/internal/survey"
 	"github.com/chamois-dev/chamois/internal/web"
 )
 
@@ -55,12 +59,16 @@ func New() (*App, error) {
 		return nil, fmt.Errorf("create web renderer: %w", err)
 	}
 
+	// Create session service.
+	sessionSvc := session.NewService(session.Deps{Q: q, Cfg: cfg})
+	authMiddleware := middleware.NewAuth(sessionSvc)
+
 	// Register routes.
 	if err := router.RegisterRoutes(
 		mux,
 		router.Deps{
-			Q:        q,
-			Renderer: renderer,
+			Survey: survey.Deps{Q: q, Renderer: renderer, AuthMiddleware: authMiddleware},
+			Auth:   auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
 		},
 	); err != nil {
 		return nil, fmt.Errorf("register routes: %w", err)
