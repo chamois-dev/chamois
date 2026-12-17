@@ -1,3 +1,7 @@
+dev:
+  # Dev mode with live reload.
+  go tool air
+
 run:
   # Run the server
   go run cmd/chamois/main.go
