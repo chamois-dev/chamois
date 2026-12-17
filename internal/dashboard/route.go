@@ -13,5 +13,13 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 		h.authMiddleware.Auth,
 	))
 
+	mux.Handle(
+		"GET /dashboard/report",
+		middleware.Chain(
+			http.HandlerFunc(h.Generate),
+			h.authMiddleware.Auth,
+		),
+	)
+
 	slog.Info("dashboard routes registered")
 }

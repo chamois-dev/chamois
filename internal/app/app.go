@@ -70,7 +70,7 @@ func New() (*App, error) {
 		router.Deps{
 			Survey:    survey.Deps{Q: q, Renderer: renderer, AuthMiddleware: authMiddleware},
 			Auth:      auth.Deps{Q: q, Renderer: renderer, SessionSvc: sessionSvc, AuthMiddleware: authMiddleware},
-			Dashboard: dashboard.Deps{Renderer: renderer, AuthMiddleware: authMiddleware},
+			Dashboard: dashboard.Deps{Renderer: renderer, AuthMiddleware: authMiddleware, Q: q, Cfg: cfg},
 		},
 	); err != nil {
 		return nil, fmt.Errorf("register routes: %w", err)
