@@ -7,6 +7,7 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	models "github.com/chamois-dev/chamois/internal/model"
 )
@@ -35,4 +36,41 @@ func (q *Queries) GetSurveyByID(ctx context.Context, id int64) (models.Survey, e
 	var i models.Survey
 	err := row.Scan(&i.ID, &i.Rating, &i.CreatedAt)
 	return i, err
+}
+
+const getSurveysBetween = `-- name: GetSurveysBetween :many
+SELECT
+    id, rating, created_at
+FROM
+    survey
+WHERE
+    created_at BETWEEN ? AND ?
+`
+
+type GetSurveysBetweenParams struct {
+	FromCreatedAt time.Time `db:"from_created_at"`
+	ToCreatedAt   time.Time `db:"to_created_at"`
+}
+
+func (q *Queries) GetSurveysBetween(ctx context.Context, arg *GetSurveysBetweenParams) ([]models.Survey, error) {
+	rows, err := q.db.QueryContext(ctx, getSurveysBetween, arg.FromCreatedAt, arg.ToCreatedAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []models.Survey
+	for rows.Next() {
+		var i models.Survey
+		if err := rows.Scan(&i.ID, &i.Rating, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
