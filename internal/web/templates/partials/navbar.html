@@ -7,6 +7,7 @@
 
 		<div class="flex justify-between items-center gap-4">
 			{{ if .IsAuthenticated }}
+				<a href="/dashboard">Dashboard</a>
 				<form hx-post="/logout">
 					<input type="submit" value="Logout" />
 				</form>
