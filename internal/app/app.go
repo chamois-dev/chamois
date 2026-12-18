@@ -23,8 +23,8 @@ import (
 var Version = "dev"
 
 type App struct {
-	cfg *config.Config
-	mux *http.ServeMux
+	cfg     *config.Config
+	handler http.Handler
 }
 
 func New() (*App, error) {
@@ -76,16 +76,23 @@ func New() (*App, error) {
 		return nil, fmt.Errorf("register routes: %w", err)
 	}
 
+	// Register common middlewares.
+	handler := middleware.Logging(mux)
+
 	return &App{
-		cfg: cfg,
-		mux: mux,
+		cfg:     cfg,
+		handler: handler,
 	}, nil
 }
 
 func (a *App) Run() error {
-	addr := fmt.Sprintf(":%v", a.cfg.Port)
-	slog.Info("starting the http server", "addr", addr)
-	if err := http.ListenAndServe(addr, a.mux); err != nil {
+	server := &http.Server{
+		Addr:    fmt.Sprintf(":%v", a.cfg.Port),
+		Handler: a.handler,
+	}
+
+	slog.Info("starting the http server", "addr", server.Addr)
+	if err := server.ListenAndServe(); err != nil {
 		return fmt.Errorf("listen and serve: %w,", err)
 	}
 
