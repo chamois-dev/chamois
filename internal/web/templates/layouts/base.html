@@ -1,33 +1,31 @@
 {{ define "base" }}
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
 	<head>
 		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0"
-		/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{{ block "title" . }}Chamois{{ end }}</title>
 		<link href="/static/index.css" rel="stylesheet" />
 
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/ext/hx-download.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/ext/hx-download.js"></script>
 
-    <script>
-      htmx.config.responseHandling = [
-        { code: "204", swap: false },
-        { code: "[23]..", swap: true },
-        { code: "[45]..", swap: true, error: false },
-        { code: "...", swap: false },
-      ];
-    </script>
-
-		<title>{{ block "title" . }} chamois {{ end }}</title>
+		<script>
+			htmx.config.responseHandling = [
+				{ code: "204", swap: false },
+				{ code: "[23]..", swap: true },
+				{ code: "[45]..", swap: true, error: false },
+				{ code: "...", swap: false },
+			];
+		</script>
 	</head>
 
-	<body>
-		{{ template "header" . }}
+	<body class="flex min-h-full flex-col bg-slate-50 text-slate-900 antialiased">
+		{{ template "navbar" . }}
 
-		<main>{{ block "content" . }} {{ end }}</main>
+		<main class="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
+			{{ block "content" . }}{{ end }}
+		</main>
 	</body>
 </html>
 {{ end }}
