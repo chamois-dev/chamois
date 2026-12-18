@@ -44,7 +44,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrForbidden):
-			h.renderer.RenderErrorPartial(w, http.StatusForbidden, "Forbidden")
+			h.renderer.RenderErrorPartial(w, http.StatusForbidden, "Incorrect username or password")
 		default:
 			h.renderer.RenderErrorPartial(w, http.StatusInternalServerError, "Internal server error")
 			slog.Error("failed to login", "username", username, "err", err)

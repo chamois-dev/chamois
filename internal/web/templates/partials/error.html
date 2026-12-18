@@ -1,3 +1,5 @@
 {{ define "error" }}
-<h1 class="text-center text-4xl">{{ .Err }}</h1>
+<section class="card mx-auto max-w-md border-red-200 bg-red-50">
+	<h1 class="text-center text-lg font-semibold text-red-700">{{ .Err }}</h1>
+</section>
 {{ end }}

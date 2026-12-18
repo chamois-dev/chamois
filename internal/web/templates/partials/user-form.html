@@ -1,26 +1,38 @@
 {{ define "user-form" }}
-<form
-	hx-post="{{ .Action }}"
-	class="flex flex-col items-center justify-center gap-2"
->
-	<label for="username">
-		Username:
-		<input
-			type="text"
-			name="username"
-			id="username"
-			class="border border-black"
-		/>
-	</label>
-	<label for="password">
-		Password:
-		<input
-			type="password"
-			name="password"
-			id="password"
-			class="border border-black"
-		/>
-	</label>
-	<input type="submit" value="Submit" />
-</form>
+<section class="card mx-auto w-full max-w-sm">
+	<h1 class="text-center text-xl font-semibold">{{ .Title }}</h1>
+
+	<form hx-post="{{ .Action }}" class="mt-6 flex flex-col gap-4">
+		<div class="flex flex-col gap-1.5">
+			<label for="username" class="label">Username</label>
+			<input
+				type="text"
+				name="username"
+				id="username"
+				autocomplete="username"
+				required
+				class="input"
+			/>
+		</div>
+
+		<div class="flex flex-col gap-1.5">
+			<label for="password" class="label">Password</label>
+			<input
+				type="password"
+				name="password"
+				id="password"
+				autocomplete="{{ .Autocomplete }}"
+				required
+				class="input"
+			/>
+		</div>
+
+		<button type="submit" class="btn mt-2">{{ .Submit }}</button>
+	</form>
+
+	<p class="mt-6 text-center text-sm text-slate-500">
+		{{ .SwitchText }}
+		<a href="{{ .SwitchHref }}" class="font-medium text-slate-900 underline-offset-4 hover:underline">{{ .SwitchLabel }}</a>
+	</p>
+</section>
 {{ end }}
