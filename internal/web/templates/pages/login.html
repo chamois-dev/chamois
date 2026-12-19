@@ -1,3 +1,13 @@
+{{ define "title" }}Login · Chamois{{ end }}
 {{ define "content" }}
-{{ template "user-form" (dict "Action" "/login") }}
+{{ template "user-form" (dict
+	"Title" "Login"
+	"Action" "/login"
+	"Submit" "Login"
+	"Autocomplete" "current-password"
+	"SwitchText" "Don't have an account?"
+	"SwitchHref" "/register"
+	"SwitchLabel" "Register"
+)
+}}
 {{ end }}

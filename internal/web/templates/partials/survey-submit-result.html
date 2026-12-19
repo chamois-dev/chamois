@@ -1,8 +1,11 @@
-{{ define "survey-submit-result" }} 
-{{ if .IsSuccessful }}
-	<p class="text-green-600">Survey submitted successfully!</p>
-{{ else }}
-	<p class="text-red-600">Failed to submit survey. Please try again.</p>
-{{ end }}
-<a href="/">Back</a>
+{{ define "survey-submit-result" }}
+<div class="flex flex-col items-center gap-4">
+	{{ if .IsSuccessful }}
+		<p class="alert alert-success w-full">Survey submitted successfully!</p>
+	{{ else }}
+		<p class="alert alert-error w-full">Failed to submit survey. Please try again.</p>
+	{{ end }}
+
+	<a href="/" class="nav-link text-sm font-medium">Back</a>
+</div>
 {{ end }}
