@@ -8,7 +8,7 @@ When a rating is submitted, only a small section of the result is updated, and t
 The application's response data is based on an SQLite database and stored in the data/sqlite.db file, 
 so there is no need to install a separate database server locally. 
 The source code is divided into several packages according to their functions, 
-as shown in table \ref{tab:c1-structure}), 
+as shown in table \ref{tab:c1-structure}, 
 among which the logic related to surveys, authentication, 
 and dashboards is independent of the database layer and template layer. 
 Figure~\ref{fig:c1-running} shows the prototype running with its source tree. 
@@ -59,7 +59,26 @@ Therefore, other values cannot be stored in it.
   \end{tabular}
 \end{table}
 \subsubsection{Local Demonstration}
+Figure~\ref{fig:c1-valid} shows that choosing Good and pressing Submit
+returns a success message and adds one row to the survey table of the
+SQLite database, with the rating and its creation time.
 
+Figure~\ref{fig:c1-invalid} shows that posting Gd to the same endpoint
+returns HTTP 400 with an error body and leaves the row count unchanged, so an
+invalid submission is refused.
+
+Figure~\ref{fig:c1-restart} shows the server stopped and started again; after
+signing in, the row written before the restart is still returned by the
+dashboard lookup.
+
+Figure~\ref{fig:c1-log} shows that each submission leaves exactly one outcome
+in the log. Good produces a DEBUG entry survey created with
+HTTP 201. Gd produces only an ERROR entry
+failed to create survey with HTTP 400 and no survey created
+entry, so the rating is checked before the row is written.
+
+Figure~\ref{fig:c1-xmdrive} shows the day's responses exported to CSV and
+uploaded to XMDrive.
 \subsubsection{Cloud Deployment Plan}
 \begin{itemize}
   \item \textbf{Hosting:} The application is packaged into a container image and deployed to Cloud Run in asia-southeast1. 
@@ -125,3 +144,55 @@ Table~\ref{tab:c1-demonstrated} records where that line falls.
     \hline
   \end{tabular}
 \end{table}
+
+\subsection{Appendix C: Practical Evidence}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/01-running.png}
+  \caption{The prototype running on the local machine, with the source tree of
+  the repository.}
+  \label{fig:c1-running}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/02-valid-saved.png}
+  \caption{A valid rating saved: the page reports success and the \texttt{survey}
+  table holds the new row.}
+  \label{fig:c1-valid}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/03-invalid-rejected.png}
+  \caption{An invalid rating rejected: \texttt{rating=Gd} returns HTTP 400 and
+  the \texttt{survey} table is unchanged.}
+  \label{fig:c1-invalid}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/04-restart.png}
+  \caption{After the restart: the record was created at 21:19:58, the server
+  restarted at 21:30:55 and 21:33:32, and the query was taken at 21:37:59. The
+  dashboard shows the creation time in UTC, the same instant as 21:19:58 local
+  time.}
+  \label{fig:c1-restart}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/05-log.png}
+  \caption{Log of the submissions: twenty accepted ratings and one rejection of
+  Gd. No entry records a write for Gd, which shows that
+  validation happens before insertion.}
+  \label{fig:c1-log}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/part-c-1/06-xmdrive.png}
+  \caption{The exported CSV file stored in XMDrive as the shared copy.}
+  \label{fig:c1-xmdrive}
+\end{figure}
