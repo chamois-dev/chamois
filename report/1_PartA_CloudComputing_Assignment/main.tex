@@ -1,14 +1,25 @@
-\section{Part A}
+\d\input{main}ocumentclass[12pt,a4paper]{article}
 
-\subsection{A-I Cloud Service Characteristics}
-Company A is an organisation with about 500 survey submissions per day, peaks of up to 50 requests per second for 10 minutes during a campaign launch, and an IT team of only three members. Whether Company A's survey service is a cloud service needs to be determined by NIST's five characteristics\parencite{nist2011}.
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pifont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\renewcommand{\arraystretch}{1.25}
 
+\begin{document}
 
-
+\section*{Part A-I: Cloud Service Characteristics}
+Company A is an organization with about 500 survey submissions per day, peaks of up to 50 requests per second for 10 minutes during a campaign launch, and an IT team of only three members. Whether Company A's survey service is a cloud service needs to be determined by NIST's five characteristics\cite{nist2011}.
 
 \begin{table}[htbp]
 \centering
-
+\caption{Application of NIST Essential Characteristics to Company A's Survey Service}
 \begin{tabularx}{\textwidth}{
     @{}
     >{\raggedright\arraybackslash}p{0.26\textwidth}
@@ -64,7 +75,6 @@ cost management. Actual charges depend on the pricing rules.
 
 \bottomrule
 \end{tabularx}
-\caption{Application of NIST Essential Characteristics to Company A's Survey Service}
 \label{tab:nist-characteristics}
 \end{table}
 \medskip
@@ -78,7 +88,7 @@ demand changes.
 \end{enumerate}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{images/part-a-1/PartA_1_imageCloudComputing.drawio.png.drawio.png}
+    \includegraphics[width=1\linewidth]{PartA_1_imageCloudComputing.drawio.png.drawio.png}
     \caption{Conceptual comparison of scalability, elasticity and resilience}
     \label{fig:placeholder}
 \end{figure}
@@ -106,44 +116,44 @@ demand changes.
 
 \textbf{On-demand self-service}
 &
-\ding{55}: Users cannot directly provision computing and
+No: Users cannot directly provision computing and
 storage resources themselves and generally require
 administrator configuration.
 &
-\ding{55}: Resource allocation is controlled by the sites, not the user.
+No: Resource allocation is controlled by the sites, not the user.
 \\
 \addlinespace
 
 \textbf{Broad network access}
 &
-\ding{51}
+Yes
 &
-\ding{51}
+Yes
 \\
 \addlinespace
 
 \textbf{Resource pooling}
 &
-\ding{51}
+Yes
 &
-\ding{51}
+Yes
 \\
 \addlinespace
 
 \textbf{Rapid elasticity}
 &
-\ding{55}: The number of machines in a local cluster is fixed; adding or removing resources requires manual intervention by an administrator.
+No: The number of machines in a local cluster is fixed; adding or removing resources requires manual intervention by an administrator.
 &
-\ding{55}: Grid resources are distributed across institutional sites with no unified automatic scaling mechanism, and adding capacity may require coordination among institutions.
+No: Grid resources are distributed across institutional sites with no unified automatic scaling mechanism, and adding capacity may require coordination among institutions.
 \\
 \addlinespace
 
 \textbf{Measured service}
 &
-\ding{55}: System logs alone do not necessarily provide complete
+No: System logs alone do not necessarily provide complete
 automatic resource metering, control and reporting.
 &
-\ding{55}: Quotas and queue records do not prove metering of actual resource usage
+No: Quotas and queue records do not prove metering of actual resource usage
 \\
 
 \bottomrule
@@ -152,3 +162,15 @@ automatic resource metering, control and reporting.
 \caption{Comparison of NIST Essential Characteristics in a Local Cluster and a Grid}
 \label{tab:cluster-grid-nist}
 \end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{nist2011}
+P. Mell and T. Grance,
+\textit{The NIST Definition of Cloud Computing}.
+NIST Special Publication 800-145, 2011.
+\url{https://doi.org/10.6028/NIST.SP.800-145}.
+    
+\end{thebibliography}
+
+\end{document}

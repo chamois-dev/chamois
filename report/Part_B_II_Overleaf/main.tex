@@ -1,4 +1,11 @@
-\subsection{B-II Access Control, Resource Limits, and Personal Data Protection}
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\section*{Access Control, Resource Limits, and Personal Data Protection}
 
 Company A's survey system provides a public HTTPS endpoint for
 respondents to submit surveys through the Cloud Run service. Staff
@@ -12,12 +19,12 @@ stored in Cloud Storage through the application.
 During a survey campaign, the Cloud Run service adds instances as
 request volume increases and releases excess instances as traffic
 returns to normal. The service is configured with a maximum of
-\textbf{five instances} to control compute usage and reduce pressure
+five instances to control compute usage and reduce pressure
 on Cloud SQL connections during peak periods
-\parencite{cloud-run-max-instances}. Company A monitors the
-\textbf{container instance count} in Cloud Monitoring to determine
+\cite{cloud-run-max-instances}. Company A monitors the
+container instance count in Cloud Monitoring to determine
 whether the service approaches the configured limit during the
-campaign and scales down afterwards \parencite{cloud-run-monitoring}.
+campaign and scales down afterwards \cite{cloud-run-monitoring}.
 
 Company A informs respondents of the purpose of data collection before
 they submit the survey, collects only the information necessary for
@@ -30,8 +37,35 @@ Cloud Storage. Under the case study's retention requirement, raw
 responses are deleted after three years, and backups containing
 personal data are subject to corresponding expiry rules. These
 measures support the Security and Retention Principles of Malaysia's
-Personal Data Protection Act (PDPA) \parencite{pdpa-principles}. If
+Personal Data Protection Act (PDPA) \cite{pdpa-principles}. If
 cross-region backups involve transferring personal data outside
 Malaysia, Company A must verify and meet the applicable cross-border
 transfer requirements before enabling those backups
-\parencite{pdpa-cross-border}.
+\cite{pdpa-cross-border}.
+
+\begin{thebibliography}{9}
+
+\bibitem{cloud-run-max-instances}
+Google Cloud, ``Set maximum instances for services,''
+Cloud Run documentation. [Online]. Available:
+\url{https://docs.cloud.google.com/run/docs/configuring/max-instances}
+
+\bibitem{cloud-run-monitoring}
+Google Cloud, ``Monitor health and performance,''
+Cloud Run documentation. [Online]. Available:
+\url{https://docs.cloud.google.com/run/docs/monitoring}
+
+\bibitem{pdpa-principles}
+Personal Data Protection Department, Malaysia,
+``Principles of personal data protection.'' [Online]. Available:
+\url{https://www.pdp.gov.my/en/principles-of-personal-data-protection/}
+
+\bibitem{pdpa-cross-border}
+Personal Data Protection Department, Malaysia,
+``Personal data protection guidelines on cross-border transfer of
+personal data (CBPDT).'' [Online]. Available:
+\url{https://www.pdp.gov.my/en/akta/personal-data-protection-guidelines-on-cross-border-transfer-of-personal-data-cbpdt/}
+
+\end{thebibliography}
+
+\end{document}
