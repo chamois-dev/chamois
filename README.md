@@ -57,6 +57,40 @@ go run cmd/chamois/main.go
 | CHAMOIS_PORT             | int    | `8080`      | HTTP port                            |
 | CHAMOIS_SESSION_LIFETIME | int    | `120`       | Session lifetime in minutes          |
 
+## Survey Rating Counts with PySpark
+
+### Requirements
+
+- Python 3
+- OpenJDK 21
+
+### Environment Setup
+
+0. Create a virtual environment
+   ```bash
+   cd survey-rating-processing
+   python3 -m venv .venv
+   ```
+1. Activate the virtual environment
+   ```bash
+   source .venv/bin/activate
+   ```
+2. Install dependencies
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+### Usage
+
+- Verify manual tracing
+  ```bash
+  python rating_count.py --check
+  ```
+- Process exported CSV file
+  ```bash
+  python rating_count.py --input /path/to/exported/csv
+  ```
+
 ## Development
 
 ### Tech Stack
@@ -159,47 +193,6 @@ bun install --cwd ./internal/web/
   # or
   just gen
   ```
-## For Survey rating counts with PySpark
-
-
-### First-time setup 
-
-```bash
-sudo apt update
-sudo apt install python3 python3-pip python3-venv openjdk-21-jdk
-```
-
-Create a virtual environment
-and install PySpark 4.0.1:
-
-```bash
-cd survey-rating-processing
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install pyspark==4.0.1
-```
-
-### Run and verify
-
-```bash
-python rating_count.py --check
-```
-
-### Processing CSV Files Exported from Chamois (Optional)
-```bash
-python rating_count.py --input ../data/2026-12-20.csv
-```
-Replace `2026-12-20.csv` with the actual exported filename.
-### Run again in a new terminal
-```bash
-cd survey-rating-processing
-source .venv/bin/activate
-python rating_count.py --check
-```
-### Exit Virtual Environment
-```bash
-deactivate
-```
 
 ## License
 
