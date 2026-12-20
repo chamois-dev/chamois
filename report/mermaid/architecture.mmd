@@ -4,22 +4,31 @@ graph LR
     %%%
     %%% Preview on https://mermaid.live/
 
-    users["Users"]
-    staff["Staff"]
+    users["Respondents"]
+    staff["Authorized staff"]
 
-    users --> |Submit survey via HTTPS| cloud_run
-    staff --> |Query by ID via HTTPS| cloud_run
-    staff --> |Request report| cloud_run
+    users ~~~ staff
+    users --> |Submit surveys via HTTPS| submit_survey
+    staff --> |Log in via HTTPS| login
 
     subgraph google_cloud["Google Cloud"]
         direction LR
 
-        subgraph app["APP"]
+        subgraph app["Cloud Run Service"]
             direction TB
 
-            cloud_run["Cloud Run Service <br /> Survey API & staff queries"]
+            submit_survey["POST /surveys"]
+            login["POST /login"]
+            dashboard["GET /dashboard"]
+            daily_report["GET /dashboard/report"]
+            query_report["GET /survey"]
+        end
+
+        subgraph batch["Batch Processing"]
             cloud_scheduler["Cloud Scheduler"]
-            cloud_run_job["Cloud Run Job <br /> Generate daily report"]
+            pyspark["Cloud Run Job - PySpark"]
+        
+            cloud_scheduler --> |Daily trigger| pyspark
         end
 
         subgraph data["Data"]
@@ -34,12 +43,15 @@ graph LR
         end
     end
 
-    cloud_run --> |Insert and query data|cloud_sql
-    cloud_run --> |Retrieve report| cloud_storage
-    cloud_sql --> |Return query data| cloud_run
-    cloud_scheduler --> |Trigger once per day| cloud_run_job
-    cloud_run_job --> |Read survey data| cloud_sql 
-    cloud_run_job --> |Store generated report| cloud_storage
+    submit_survey --> |Validate and store| cloud_sql
+
+    login --> |Authenticated session| dashboard
+    login --> |Authorized access| daily_report
+    login --> |Authorized access| query_report
+
+    daily_report --> |Read generated report| cloud_storage
+    query_report --> |Lookup response by ID| cloud_sql
+    pyspark --> |Export daily report| cloud_storage
 
     cloud_sql --> |Backup| cross_regions_backup
     cloud_storage --> |Backup| cross_regions_backup
