@@ -55,11 +55,9 @@ Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterp
   \end{tabular}}
 \end{table}
 
-Transitioning to a private cloud shifts the scope of operational responsibilities. 
-In a managed service model, a team configures services and monitors metrics, 
-while issues involving the control plane or underlying hardware fall outside their purview. 
-In contrast, in a private cloud, the control plane itself becomes the object that needs to be maintained. 
-Patching, version upgrades, capacity planning, and fault location are all handled by the team itself, 
-and the required skills have expanded from the application layer to virtualization, storage, networking, and databases. 
-Therefore, the additional costs of a private cloud extend well beyond the price difference in raw computing power—they also include the long-term effort required to maintain the platform itself. 
-This investment is only justified when the use of dedicated, exclusive infrastructure becomes a compliance requirement.
+When moving to a private cloud, there is a change in what is being operated on. 
+With a managed service, the team configures the services and monitors their metrics, while the provider takes care of the control plane and the underlying hardware.
+However in a private cloud the control-plane needs to be looked after including doing patches, version upgrades, capacity planning and fault finding. 
+The skillset required now goes beyond just the application layer to include things like virtualisation, storage, networks and databases. 
+Therefore the cost of a private cloud is not just the compute but the ongoing effort. 
+This is justified only if there is a need for a dedicated environment for some form of compliance.
