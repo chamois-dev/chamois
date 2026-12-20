@@ -1,0 +1,273 @@
+\begin{document}
+
+\subsection{MapReduce Process}
+
+% Step 1
+\subsubsection{Step 1: Input and Split}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{0.72\textwidth}|}
+        \hline
+        \textbf{Input Split} &
+        \textbf{Records (Response ID, Rating)} \\
+        \hline
+        Split 1 &
+        r01 Good $\cdot$ r02 Poor $\cdot$
+        r03 Good $\cdot$ r04 OK \\
+        \hline
+        Split 2 &
+        r05 OK $\cdot$ r06 Good $\cdot$
+        r07 Poor $\cdot$ r08 Good \\
+        \hline
+        Split 3 &
+        r09 OK $\cdot$ r07 Poor $\cdot$
+        r10 Good $\cdot$ r11 Gd \\
+        \hline
+    \end{tabular}
+\end{table}
+
+% Step 2
+\subsubsection{Step 2: Records to Be Excluded}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|p{0.52\textwidth}|}
+        \hline
+        \textbf{Record} &
+        \textbf{Location} &
+        \textbf{Reason} \\
+        \hline
+        r07 Poor &
+        Split 3 &
+        Duplicate response ID already present in Split 2. \\
+        \hline
+        r11 Gd &
+        Split 3 &
+        Invalid rating. Delete all duplicate records, except for the first one.\\
+        \hline
+    \end{tabular}
+\end{table}
+
+% Step 3
+\subsubsection{Step 3: Map}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{0.72\textwidth}|}
+        \hline
+        \textbf{Input Split} &
+        \textbf{Map Output} \\
+        \hline
+        Split 1 &
+        (Good, 1), (Poor, 1), (Good, 1), (OK, 1) \\
+        \hline
+        Split 2 &
+        (OK, 1), (Good, 1), (Poor, 1), (Good, 1) \\
+        \hline
+        Split 3 &
+        (OK, 1), (Good, 1) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+
+% Step 4
+\subsubsection{Step 4: Shuffle}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
+        \hline  
+        \textbf{Key} &
+        \textbf{Grouped Values} \\
+        \hline
+        Good & $[1, 1, 1, 1, 1]$ \\
+        \hline
+        OK & $[1, 1, 1]$ \\
+        \hline
+        Poor & $[1, 1]$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+% Step 5
+\subsubsection{Step 5: Reduce}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
+        \hline
+        \textbf{Key} &
+        \textbf{Reduce Output} \\
+        \hline
+        Good & (Good, 5) \\
+        \hline
+        OK & (OK, 3) \\
+        \hline
+        Poor & (Poor, 2) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+% Step 6
+\subsubsection{Step 6: Result and Verification}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.4\textwidth}|p{0.4\textwidth}|}
+        \hline
+        \textbf{Status} & \textbf{Quantity} \\
+        \hline
+        Good & 5 \\
+        \hline
+        OK & 3 \\
+        \hline
+        Poor & 2 \\
+        \hline
+        Duplicate & 1 \\
+        \hline
+        Invalid & 1 \\
+        \hline
+        \textbf{Total} & \textbf{12} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The totals are consistent.
+
+\subsection{PySpark Implementation and Result Verification}
+\subsubsection{Input Data}
+        The original dataset from Table 2 was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
+    \begin{figure}[H]`
+        \centering
+        \includegraphics[width=1\linewidth]{img/synthetic_survey_responses.png}
+        \caption{36 Extended Synthetic Survey Responses}
+    \end{figure}
+\subsubsection{PySpark Implementation}
+    \begin{lstlisting}[
+    caption={PySpark implementation for data cleaning and rating counting},
+    label={lst:rating-count}
+]
+def summarize(responses):
+    order = Window.partitionBy("id").orderBy("row_number")
+
+    category = (
+        F.when(F.row_number().over(order) > 1, "duplicate")
+        .when(F.col("rating").isin(*RATINGS), F.col("rating"))
+        .otherwise("invalid")
+    )
+
+    counts = responses.withColumn(
+        "category", category
+    ).groupBy("category").count()
+
+    return {row.category: row["count"] for row in counts.collect()}
+\end{lstlisting}
+This function mainly implements three functions:
+\begin{itemize}
+    \item Identify duplicate records.
+    \item Determine if the rating is valid.
+    \item Count the number of each rating category.
+\end{itemize}
+This statistical function groups and sorts by ID.Records with the same ID are assigned to the same window group. If the sequence number of a given ID within its group is greater than 1, mark it as a \textit{duplicate}.
+
+The following has been predefined in the program:
+\begin{lstlisting}
+    RATINGS = ("Good", "OK", "Poor")
+\end{lstlisting}
+If a rating does not fall into one of these three categories, mark it as invalid.
+
+For the remaining valid records, they calculated the counts based on the ratings.
+\subsubsection{Execution and Output}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/terminal_output.png}
+    \caption{Rating Count Terminal Output}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/Rating_Count_Output.png}
+    \caption{Rating Count CSV Output}
+    \label{ratingCSVOutput}
+\end{figure}
+The first 12 records were processed separately to verify the manual MapReduce trace. The same program was then applied to the extended dataset of 36 records, Figure \ref{ratingCSVOutput}. Both results matched their respective manual counts.
+\subsection{Discussion of Distributed Data Processing}
+
+\subsubsection{Spark Partitions}
+
+A partition is a logical subdivision of a dataset that
+allows data to be processed in parallel. The Spark driver
+plans the job and splits it into tasks, while executors
+run the tasks and keep data in memory.
+
+Each partition can be processed by a separate task
+within a processing stage. In a distributed environment,
+these tasks can run across multiple worker nodes,
+enabling parallel and distributed execution.
+
+In this experiment, PySpark was configured using
+\texttt{local[2]}, allowing two worker threads to
+execute tasks concurrently. The execution output
+confirmed that the input dataset was divided into
+two partitions.
+
+\subsubsection{Why Spark Generally Replaced Hadoop MapReduce}
+
+Hadoop MapReduce writes intermediate results to disk,
+whereas Spark can keep intermediate results in memory,
+reducing disk I/O and improving processing efficiency.
+
+Spark offers one API for batch jobs, SQL, streaming
+and machine learning. It supports Python, Scala,
+Java and SQL.
+
+Spark replaces MapReduce as the processing engine
+while still supporting HDFS and YARN.
+
+\subsubsection{Limitations of Running on a Single Machine}
+
+Distributed processing allows large volumes of data
+to be processed in parallel by splitting the work
+into tasks that run across a cluster.
+
+In a distributed environment, each executor can read
+the HDFS blocks stored on its own node. Moving the
+computation closer to the data minimises network
+traffic and enables parallel and distributed execution.
+
+However, in this experiment, all tasks were executed
+on a single machine using \texttt{local[2]}. Both
+partitions shared the same physical resources,
+including CPU, memory and storage.
+
+Therefore, the experiment cannot demonstrate the
+benefits of distributing workloads across multiple
+machines, such as horizontal scalability, increased
+processing capacity and fault tolerance against
+worker node failures.
+
+Furthermore, the dataset contains only 36 records.
+The overhead of starting Spark and scheduling tasks
+may exceed the actual processing time.
+\subsubsection{Whether Company A Needs Distributed Processing}
+
+Company A receives approximately 500 survey responses
+per day, with an average record size of 1 KB.
+
+The estimated storage requirement for three years is:
+
+\[
+500 \times 365 \times 3 \times 1\,\text{KB}
+= 547.5\,\text{MB}
+\]
+
+At this scale, the data fits in one ordinary database.
+Hadoop clusters require expertise, skills and training
+to deploy and manage.
+
+Therefore, Company A does not currently require
+distributed processing. A relational database is
+sufficient for daily rating counts.
+\end{document}
