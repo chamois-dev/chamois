@@ -1,14 +1,12 @@
 \section{Part A}
 
 \subsection{A-I Cloud Service Characteristics}
-Company A is an organisation with about 500 survey submissions per day, peaks of up to 50 requests per second for 10 minutes during a campaign launch, and an IT team of only three members. Whether Company A's survey service is a cloud service needs to be determined by NIST's five characteristics\parencite{nist2011}.
 
-
-
+Company A is an organization with about 500 survey submissions per day, peaks of up to 50 requests per second for 10 minutes during a campaign launch, and an IT team of only three members. Whether Company A's survey service is a cloud service needs to be determined by NIST's five characteristics \parencite{nist2011}.
 
 \begin{table}[htbp]
 \centering
-
+\caption{Application of NIST Essential Characteristics to Company A's Survey Service}
 \begin{tabularx}{\textwidth}{
     @{}
     >{\raggedright\arraybackslash}p{0.26\textwidth}
@@ -64,7 +62,6 @@ cost management. Actual charges depend on the pricing rules.
 
 \bottomrule
 \end{tabularx}
-\caption{Application of NIST Essential Characteristics to Company A's Survey Service}
 \label{tab:nist-characteristics}
 \end{table}
 \medskip
@@ -78,9 +75,9 @@ demand changes.
 \end{enumerate}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{images/part-a-1/PartA_1_imageCloudComputing.drawio.png.drawio.png}
+    \includegraphics[width=1\linewidth]{img/part-a-1-comparison-of-scalability-elasticity-resilience.png}
     \caption{Conceptual comparison of scalability, elasticity and resilience}
-    \label{fig:placeholder}
+    \label{fig:part-a-1-comparison-of-scalability-elasticity-resilience}
 \end{figure}
 
 \begin{table}[H]
@@ -88,6 +85,7 @@ demand changes.
 \small
 \renewcommand{\arraystretch}{1.3}
 
+\caption{Comparison of NIST Essential Characteristics in a Local Cluster and a Grid}
 \begin{tabularx}{\textwidth}{
     @{}
     >{\raggedright\arraybackslash}p{0.22\textwidth}
@@ -106,49 +104,47 @@ demand changes.
 
 \textbf{On-demand self-service}
 &
-\ding{55}: Users cannot directly provision computing and
+No: Users cannot directly provision computing and
 storage resources themselves and generally require
 administrator configuration.
 &
-\ding{55}: Resource allocation is controlled by the sites, not the user.
+No: Resource allocation is controlled by the sites, not the user.
 \\
 \addlinespace
 
 \textbf{Broad network access}
 &
-\ding{51}
+Yes
 &
-\ding{51}
+Yes
 \\
 \addlinespace
 
 \textbf{Resource pooling}
 &
-\ding{51}
+Yes
 &
-\ding{51}
+Yes
 \\
 \addlinespace
 
 \textbf{Rapid elasticity}
 &
-\ding{55}: The number of machines in a local cluster is fixed; adding or removing resources requires manual intervention by an administrator.
+No: The number of machines in a local cluster is fixed; adding or removing resources requires manual intervention by an administrator.
 &
-\ding{55}: Grid resources are distributed across institutional sites with no unified automatic scaling mechanism, and adding capacity may require coordination among institutions.
+No: Grid resources are distributed across institutional sites with no unified automatic scaling mechanism, and adding capacity may require coordination among institutions.
 \\
 \addlinespace
 
 \textbf{Measured service}
 &
-\ding{55}: System logs alone do not necessarily provide complete
+No: System logs alone do not necessarily provide complete
 automatic resource metering, control and reporting.
 &
-\ding{55}: Quotas and queue records do not prove metering of actual resource usage
+No: Quotas and queue records do not prove metering of actual resource usage
 \\
 
 \bottomrule
 \end{tabularx}
-
-\caption{Comparison of NIST Essential Characteristics in a Local Cluster and a Grid}
 \label{tab:cluster-grid-nist}
 \end{table}
