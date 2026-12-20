@@ -26,5 +26,10 @@ func RegisterRoutes(mux *http.ServeMux, deps Deps) error {
 		return fmt.Errorf("register static route: %w", err)
 	}
 
+	// Handle non-exist patterns (404).
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	})
+
 	return nil
 }

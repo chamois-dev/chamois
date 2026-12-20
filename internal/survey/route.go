@@ -14,7 +14,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 		h.authMiddleware.Auth,
 	))
 
-	mux.Handle("GET /", middleware.Chain(
+	mux.Handle("GET /{$}", middleware.Chain(
 		http.HandlerFunc(h.Index),
 		h.authMiddleware.OptionalAuth,
 	))
