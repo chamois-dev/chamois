@@ -11,35 +11,39 @@ graph LR
     users --> |Submit surveys via HTTPS| submit_survey
     staff --> |Log in via HTTPS| login
 
-    subgraph google_cloud["Google Cloud"]
+    subgraph google_cloud["Google Cloud - Deployment Boundary"]
         direction LR
 
-        subgraph app["Cloud Run Service"]
-            direction TB
+        subgraph application_zone["Application Trust Zone"]
+            subgraph app["Cloud Run Service"]
+                direction TB
 
-            submit_survey["POST /surveys"]
-            login["POST /login"]
-            dashboard["GET /dashboard"]
-            daily_report["GET /dashboard/report"]
-            query_report["GET /survey"]
+                submit_survey["POST /surveys"]
+                login["POST /login"]
+                dashboard["GET /dashboard"]
+                daily_report["GET /dashboard/report"]
+                query_report["GET /survey"]
+            end
+
+            subgraph batch["Batch Processing"]
+                cloud_scheduler["Cloud Scheduler"]
+                pyspark["Cloud Run Job - PySpark"]
+            
+                cloud_scheduler --> |Daily trigger| pyspark
+            end
         end
 
-        subgraph batch["Batch Processing"]
-            cloud_scheduler["Cloud Scheduler"]
-            pyspark["Cloud Run Job - PySpark"]
-        
-            cloud_scheduler --> |Daily trigger| pyspark
-        end
+        subgraph data_zone["Protected Data Zone"]
+            subgraph data["Data"]
+                direction TB
 
-        subgraph data["Data"]
-            direction TB
+                cloud_sql@{shape: cyl, label: "Cloud SQL"}
+                cloud_storage@{shape: cyl, label: "Cloud Storage"}
+            end
 
-            cloud_sql@{shape: cyl, label: "Cloud SQL"}
-            cloud_storage@{shape: cyl, label: "Cloud Storage"}
-        end
-
-        subgraph backup["Backup"]
-            cross_regions_backup@{shape: cyl, label: "Cross-Region Backup"}
+            subgraph backup["Backup"]
+                cross_regions_backup@{shape: cyl, label: "Cross-Region Backup"}
+            end
         end
     end
 
@@ -52,6 +56,11 @@ graph LR
     daily_report --> |Read generated report| cloud_storage
     query_report --> |Lookup response by ID| cloud_sql
     pyspark --> |Export daily report| cloud_storage
+    pyspark --> |Read responses| cloud_sql
 
     cloud_sql --> |Backup| cross_regions_backup
     cloud_storage --> |Backup| cross_regions_backup
+
+    style google_cloud stroke:#2563eb,stroke-width:2px
+    style application_zone stroke:#f59e0b,stroke-width:2px,stroke-dasharray:5 5
+    style data_zone stroke:#dc2626,stroke-width:2px,stroke-dasharray:5 5
