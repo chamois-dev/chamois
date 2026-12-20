@@ -8,7 +8,24 @@
 \usepackage{float}
 \usepackage[backend=biber,sorting=none,style=ieee]{biblatex}
 \addbibresource{main.bib}
-
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{teal},
+    commentstyle=\color{gray},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    backgroundcolor=\color{gray!5}
+}
 \usepackage{longtable}
 \usepackage{pdfpages}
 \usepackage{indentfirst}
@@ -60,6 +77,7 @@
 \input{section/part-b-1.tex}
 \input{section/part-b-2.tex}
 \input{section/part-c-1.tex}
+\input{section/part-c-2.tex}
 
 \appendix
 
