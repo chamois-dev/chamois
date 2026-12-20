@@ -78,7 +78,7 @@ The service is configured with a minimum of zero instances and a maximum of five
 
 If an application instance fails, Google Cloud Run stops routing requests to that instance. Other healthy instances continue processing requests, while replacement capacity is created. Since application data is stored externally in Google Cloud SQL rather than inside individual containers, replacing an instance does not cause persistent data loss.
 
-\subsection{Access Control, Resource Limits, and Personal Data Protection}
+\subsubsection{Access Control, Resource Limits, and Personal Data Protection}
 
 Company A's survey system provides a public HTTPS endpoint for
 respondents to submit surveys through the Cloud Run service. Staff
@@ -92,10 +92,10 @@ stored in Cloud Storage through the application.
 During a survey campaign, the Cloud Run service adds instances as
 request volume increases and releases excess instances as traffic
 returns to normal. The service is configured with a maximum of
-\textbf{five instances} to control compute usage and reduce pressure
+five instances to control compute usage and reduce pressure
 on Cloud SQL connections during peak periods
 \parencite{cloud-run-max-instances}. Company A monitors the
-\textbf{container instance count} in Cloud Monitoring to determine
+container instance count in Cloud Monitoring to determine
 whether the service approaches the configured limit during the
 campaign and scales down afterwards \parencite{cloud-run-monitoring}.
 
