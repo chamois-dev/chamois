@@ -159,6 +159,47 @@ bun install --cwd ./internal/web/
   # or
   just gen
   ```
+## For Survey rating counts with PySpark
+
+
+### First-time setup 
+
+```bash
+sudo apt update
+sudo apt install python3 python3-pip python3-venv openjdk-21-jdk
+```
+
+Create a virtual environment
+and install PySpark 4.0.1:
+
+```bash
+cd survey-rating-processing
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pyspark==4.0.1
+```
+
+### Run and verify
+
+```bash
+python rating_count.py --check
+```
+
+### Processing CSV Files Exported from Chamois (Optional)
+```bash
+python rating_count.py --input ../data/2026-12-20.csv
+```
+Replace `2026-12-20.csv` with the actual exported filename.
+### Run again in a new terminal
+```bash
+cd survey-rating-processing
+source .venv/bin/activate
+python rating_count.py --check
+```
+### Exit Virtual Environment
+```bash
+deactivate
+```
 
 ## License
 
