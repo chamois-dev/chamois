@@ -18,13 +18,13 @@ Since the live store, exported files and daily aggregation jobs have different f
 they are broken up into 3 parts which are each handled by a separate service.
 
 The live store is powered by Cloud SQL. 
-The data can be retrieved by id allowing the system to find the correct row rather than having to scan the whole table. 
-Also the data is added per record with each commit adding another row to the table.
+The data can be retrieved by ID allowing the system to find the correct row rather than having to scan the whole table. 
+Also, the data is added per record with each commit adding another row to the table.
 The exported files are kept in Cloud Storage. 
 This part takes the data out of the database and puts it into a file which is then left alone. 
 The requirement here is that the file should contain all the information and be readable and able to be kept around for some time.
 The daily aggregation job is done via a Cloud Run Job using PySpark. 
-All the responses for a particular day are looked at and summarised by category. 
+All the responses for a particular day are looked at and summarized by category. 
 If the same day is run again the same answer is returned.
 
 Previously the live store was done via Bigtable and the records could be found by key. 
