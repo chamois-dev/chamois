@@ -8,21 +8,26 @@ graph LR
     staff["Authorized staff"]
 
     users ~~~ staff
-    users --> |Submit surveys via HTTPS| submit_survey
-    staff --> |Log in via HTTPS| login
+    users --> |HTTPS| https_endpoint
+    staff --> |HTTPS| https_endpoint
+
+    https_endpoint --> |POST /surveys| submit_survey
+    https_endpoint --> |POST /login| login
 
     subgraph google_cloud["Google Cloud - Deployment Boundary"]
         direction LR
+
+        https_endpoint["HTTPS Endpoint"]
 
         subgraph application_zone["Application Trust Zone"]
             subgraph app["Cloud Run Service"]
                 direction TB
 
-                submit_survey["POST /surveys"]
-                login["POST /login"]
-                dashboard["GET /dashboard"]
-                daily_report["GET /dashboard/report"]
-                query_report["GET /survey"]
+                submit_survey["Survey Submission"]
+                login["Staff Authentication"]
+                dashboard["Management Dashboard"]
+                daily_report["Daily Report Access"]
+                query_report["Support-desk Lookup"]
             end
 
             subgraph batch["Batch Processing"]
@@ -49,14 +54,14 @@ graph LR
 
     submit_survey --> |Validate and store| cloud_sql
 
-    login --> |Authenticated session| dashboard
-    login --> |Authorized access| daily_report
-    login --> |Authorized access| query_report
+    login -.-> |GET /dashboard| dashboard
+    login -.-> |GET /dashboard/report| daily_report
+    login -.-> |GET /survey| query_report
 
     daily_report --> |Read generated report| cloud_storage
     query_report --> |Lookup response by ID| cloud_sql
     pyspark --> |Export daily report| cloud_storage
-    pyspark --> |Read responses| cloud_sql
+    pyspark --> |Retrieve responses| cloud_sql
 
     cloud_sql --> |Backup| cross_regions_backup
     cloud_storage --> |Backup| cross_regions_backup
