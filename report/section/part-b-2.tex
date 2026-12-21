@@ -11,7 +11,6 @@ The proposed architecture of the cloud survey platform is shown in Figure~\ref{f
 	\label{fig:cloud-architecture}
 \end{figure}
 
-
 \subsubsection{Separation of the Three Data Components}
 
 Since the live store, exported files and daily aggregation jobs have different functions, 
@@ -66,3 +65,9 @@ the roles they occupy.
 		\hline
 	\end{tabular}
 \end{table}
+
+\subsubsection{Selected Service Model and Deployment Model}
+
+The selected service model is PaaS, provided by Google Cloud through Cloud Run. Under this model, application is packaged as a container deployed by the customer, and Google manages the underlying infrastructure, the operating system, and the runtime. A realistic IaaS alternative is Amazon EC2, which requires the customer to manage the virtual machine, operating system, scaling policy, etc. Amazon EC2 would be suitable if customized operating systems, persistent background processes, or host-level access were required.
+
+In addition, the selected deployment model is public cloud, because the service runs on infrastructure operated by Google Cloud. A realistic alternative is a private cloud based on OpenStack, providing infrastructure dedicated to Company A. External respondents could access the survey through a public HTTPS endpoint, while the database and internal services remain protected. Public cloud is selected because it moves infrastructure management to the provider and supports rapid, elastic deployment. Private cloud would offer greater infrastructure control but require additional effort to manage servers, networking, storage, scaling, and publish the survey through its own public HTTPS entry point.
