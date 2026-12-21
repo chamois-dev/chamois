@@ -53,13 +53,13 @@
 \input{section/part-a-3.tex}
 \input{section/part-b-1.tex}
 \input{section/part-b-2.tex}
+\input{section/part-c-1.tex}
 
-\thispagestyle{empty}
-\phantomsection
-\setcounter{page}{1}
-\renewcommand{\thepage}{A\arabic{page}}
-\addcontentsline{toc}{section}{List of References}
-\printbibliography
-\newpage
+\appendix
+
+\section{References}
+\printbibliography[heading=none]
+
+\input{appendix/practical-evidence.tex}
 
 \end{document}

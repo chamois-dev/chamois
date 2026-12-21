@@ -1,0 +1,147 @@
+\section{Part C}
+\subsection{C-I Prototype and Cloud Deployment Plan}
+\subsubsection{Prototype Implementation}
+The prototype is a Go web application, run locally with ``go run cmd/chamois/main.go''. 
+The server renders the pages, and submitting a rating updates only the result area without reloading the whole page. 
+Responses are stored in a SQLite file at data/sqlite.db, so no separate database server is installed. 
+The source is divided into packages by function, listed in Table~\ref{tab:c1-structure}, with the survey, authentication and dashboard packages kept separate from the database and template layers. 
+Figure~\ref{fig:c1-running} shows the prototype running with its source tree. 
+The permitted ratings are the three rows of the rating table, and survey.rating refers to it through a foreign key, so no other value can be stored.
+
+\begin{table}[H]
+  \centering
+  \caption{Source structure of the prototype}
+  \label{tab:c1-structure}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{8.0cm}|}
+    \hline
+    \textbf{Package} & \textbf{Responsibility} \\
+    \hline
+    cmd/chamois & Entry point that starts the server \\
+    \hline
+    internal/app & Loads configuration, opens the database and registers routes \\
+    \hline
+    internal/config & Reads environment variables into configuration \\
+    \hline
+    internal/router & Registers all HTTP routes \\
+    \hline
+    internal/middleware & Checks the session on protected routes \\
+    \hline
+    internal/survey & Rating submission, the survey page and lookup by ID \\
+    \hline
+    internal/auth & Registration, login and logout \\
+    \hline
+    internal/session & Creates, looks up and expires sessions \\
+    \hline
+    internal/dashboard & Dashboard page, daily report and CSV download \\
+    \hline
+    internal/database & Opens the SQLite file and applies migrations \\
+    \hline
+    internal/repository & Generated SQL query functions \\
+    \hline
+    internal/model & Generated row structures \\
+    \hline
+    internal/asset & Embeds SQL migration and query files \\
+    \hline
+    internal/web & HTML templates, static assets and renderer \\
+    \hline
+    internal/htmx & Helpers for partial HTML responses \\
+    \hline
+  \end{tabular}
+\end{table}
+\subsubsection{Local Demonstration}
+Figure~\ref{fig:c1-valid} shows that choosing Good and pressing Submit
+returns a success message and adds one row to the survey table.
+
+Figure~\ref{fig:c1-invalid} shows that posting Gd returns HTTP 400 and
+leaves the row count unchanged.
+
+Figure~\ref{fig:c1-restart} shows that after
+the server is stopped and started again, the earlier row is still returned by
+the dashboard lookup.
+
+Figure~\ref{fig:c1-log} shows one line per submission in
+the log excerpt: Good produces a survey created entry at DEBUG level and its
+request returns HTTP 201, while Gd produces only a failed to create survey
+entry at ERROR level and its request returns HTTP 400.
+
+Figure~\ref{fig:c1-xmdrive} shows the day's responses exported to CSV and
+uploaded to XMDrive.
+
+\subsubsection{Cloud Deployment Plan}
+
+\begin{itemize}
+  \item \textbf{Hosting.} The application would be packaged into a container
+  image and deployed to Cloud Run in asia-southeast1, providing the public
+  HTTPS endpoint instead of the local go run process.
+  \item \textbf{Storage.} The SQLite file would be replaced by a Cloud SQL
+  PostgreSQL instance in the same region, and the CSV files under data/ would
+  move to a Cloud Storage bucket. Both would be backed up to a second region.
+  \item \textbf{Configuration.} Port, log level and the database connection
+  would be environment variables, with the password in Secret Manager. The
+  service would run between zero and five instances under a dedicated service
+  account.
+  \item \textbf{Access control.} The survey page remains public and staff still
+  sign in, but accounts would be created by an administrator rather than
+  through open registration. Deployment permissions would sit in IAM roles,
+  and the bucket and the database would be private.
+  \item \textbf{Monitoring.} Logs would be collected by Cloud Logging, and Cloud
+  Monitoring would report request count, error rate and instance count,
+  alerting as the instance count approaches five.
+  \item \textbf{Peak handling.} The campaign peak is fifty requests per second
+  for ten minutes. Cloud Run adds instances as request volume rises; one
+  instance handles about eighty concurrent requests, so one or two are enough.
+  A ceiling of five leaves headroom and limits cost, and the service scales to
+  zero afterwards. With no idle instance, the first request of a campaign waits
+  a few seconds for one to start; keeping one instance during the campaign
+  avoids that wait.
+  \item \textbf{Replacement.} Cloud Scheduler would trigger a Cloud Run Job once
+  a day to run the counting job described in C-II and write the daily report
+  to Cloud Storage. The dashboard would read that stored report rather than
+  generate it on request, and the shared copy would be the object in the
+  bucket, reached through IAM.
+\end{itemize}
+
+\subsubsection{Demonstrated and Proposed Features}
+What the prototype establishes concerns the behaviour of the application
+itself. What the cloud plan adds concerns who operates the underlying
+resources: the hosting platform, database service, object storage, identity
+and monitoring. The local machine has no counterpart to those managed
+services, so they remain design proposals rather than tested behaviour.
+Table~\ref{tab:c1-demonstrated} records where that line falls.
+
+\begin{table}[H]
+  \centering
+  \caption{Features demonstrated on the local prototype and features proposed for the cloud}
+  \label{tab:c1-demonstrated}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.44\textwidth}|>{\raggedright\arraybackslash}p{0.44\textwidth}|}
+    \hline
+    \textbf{Demonstrated locally} & \textbf{Proposed for the cloud} \\
+    \hline
+    Ratings limited to the three stored values; other values rejected with HTTP 400 &
+    Cloud Run service in asia-southeast1 built from the container image \\
+    \hline
+    Responses stored in SQLite and still present after restart &
+    Cloud SQL for PostgreSQL replacing the SQLite file \\
+    \hline
+    Request outcomes written to standard output &
+    Cloud Logging collecting logs for later query \\
+    \hline
+    One day's responses exported to CSV from the dashboard &
+    Cloud Scheduler and a Cloud Run Job writing the daily report to Cloud Storage \\
+    \hline
+    CSV uploaded to XMDrive as the shared copy &
+    The shared copy held as an object in the bucket, accessed through IAM \\
+    \hline
+    Accounts register themselves and sign in; any signed-in account can query &
+    Accounts created by an administrator, deployment permissions in IAM, private
+    bucket and database \\
+    \hline
+    One process on one machine &
+    Autoscaling from zero to five instances with Cloud Monitoring alerts \\
+    \hline
+  \end{tabular}
+\end{table}
