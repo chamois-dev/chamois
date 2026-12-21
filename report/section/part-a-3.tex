@@ -1,0 +1,56 @@
+\subsection{A-III. From GFS, MapReduce and Bigtable to Current Cloud Frameworks}
+
+\subsubsection{Original Designs}
+GFS stored large amounts of data across many inexpensive machines, because no one machine had enough storage and disks may fail sometimes. 
+Therefore, files were broken up into fixed-size chunks which could be placed, replicated and moved around independently. 
+Since the chunks were spread across machines, no single machine knew where all of a file lay. 
+A client computed the chunk index from the file name and byte offset, asked the master for the chunk handle and replica locations, then read from a chunkserver.
+
+MapReduce handled data sets that are too big for one machine and hard to split up manually. 
+It aggregated values by key, which can be done in parallel because the final answer is the sum of the partial answers.
+Thus, the input was split up into chunks, one per map task, and each record become a (category, 1).
+Shuffle sent all values for a key to one machine, and reduce summed them. 
+If a task fails, task re-execution reruns it on other machine, which is safe because of the pure computations of map and reduce.
+
+Bigtable was a table organised by key, with a very large number of sparse columns and multiple versions per cell. 
+It served queries that sequential scanning cannot serve efficiently, such as fetching one record from billions of rows in milliseconds. Rows were kept in order by row key, so the table could be split into contiguous ranges across machines and read by range rather than scanned. 
+Columns were grouped into column families, which were stored and compressed together, so families had to be declared at table creation. 
+Columns themselves appeared when a value was written, so unused fields took no space.
+
+\subsubsection{Current Successors}
+None of GFS, MapReduce or Bigtable was abandoned. 
+Each survives in a service that preserves the design while moving part of the work elsewhere. 
+Colossus still divides files into blocks and copies them, but it no longer records a chunk's location in a single node\parencite{colossus2021}. 
+Spark keeps mapping records and merging them by key while holding intermediate results in memory rather than on disk\parencite{sparkdocs}. 
+Cloud Bigtable still stores a table sorted by key with multiple versioned cells, yet the operator no longer administers the cluster\parencite{bigtabledocs}. 
+For a designer nowadays, the question is not whether these systems still run, but whether the three organisational choices they established still govern how storage, batch processing and keyed lookup must be separated.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The three original systems and their current successors}
+  \label{tab:a3}
+  \small
+  \renewcommand{\arraystretch}{1.45}
+  \setlength{\tabcolsep}{5pt}
+  {\hyphenpenalty=10000 \exhyphenpenalty=10000
+  \begin{tabular}{|p{2.4cm}|p{3.2cm}|p{4.2cm}|p{4.2cm}|}
+    \hline
+    \textbf{Historical system} & \textbf{Current successor or equivalent} & \textbf{What stays the same} & \textbf{What changed} \\
+    \hline
+    GFS (2003) &
+    Colossus &
+    Files are divided into blocks, and copies of each block are kept on several machines. &
+    A chunk's location is no longer recorded by a single node; metadata is now managed in a distributed way. \\
+    \hline
+    MapReduce (2004) &
+    Apache Spark &
+    Records are mapped into key-value pairs by key, and values of the same key are merged. &
+    Intermediate results are held in memory rather than written to disk. \\
+    \hline
+    Bigtable (2006) &
+    Cloud Bigtable &
+    A table sorted by key, with multiple versioned cells per row. &
+    The operator no longer administers the cluster; the provider does. \\
+    \hline
+  \end{tabular}}
+\end{table}
