@@ -7,7 +7,7 @@
 \subsubsection{OpenStack Alternative}
 
 If company A is required to exclusively use the infrastructure in the future, it can be rebuilt on the OpenStack private cloud. 
-The original architecture remains unchanged, but each layer will be partially replaced.
+The overall logical architecture remains similar, but its managed cloud components are replaced with OpenStack services and self-managed software.
 Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterpart replaces.
 
 \begin{table}[H]
@@ -29,8 +29,7 @@ Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterp
     \hline
     Daily aggregation job &
     Cloud Run Job &
-    A scheduled process on a virtual machine, or Heat &
-    Triggering and execution. Retries must be written \\
+    A scheduled process on a Nova VM (cron or systemd timer)\\
     \hline
     Live response store &
     Cloud SQL &
@@ -49,8 +48,8 @@ Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterp
     \hline
     Monitoring, logging and backup &
     Platform provided &
-    No counterpart &
-    Must be built separately \\
+    Ceilometer, Aodh, Freezer and self-managed logging &
+    Monitoring, alerting and backup require deployment and maintenance \\
     \hline
   \end{tabular}}
 \end{table}
