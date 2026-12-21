@@ -1,35 +1,28 @@
 \subsection{A-III. From GFS, MapReduce and Bigtable to Current Cloud Frameworks}
 
-\subsubsection{Original designs}
-GFS was designed to hold large amounts of data across many cheap machines, because no one machine had enough storage and disks may fail sometimes. 
-Therefore, files were broken up into fixed size chunks which could be placed, replicated and moved around independently.
-Since the chunks are spread out over different machines, no one machine knows where everything in a file is. 
-When the client wants some data, it computes the chunk index based on the filename and byte offset, 
-asks the master for the chunk handle and replica locations and then reads the data from the chunk server.
+\subsubsection{Original Designs}
+GFS stored large amounts of data across many inexpensive machines, because no one machine had enough storage and disks may fail sometimes. 
+Therefore, files were broken up into fixed-size chunks which could be placed, replicated and moved around independently. 
+Since the chunks were spread across machines, no single machine knew where all of a file lay. 
+A client computed the chunk index from the file name and byte offset, asked the master for the chunk handle and replica locations, then read from a chunkserver.
 
-MapReduce was designed for dealing with data sets that are too big for one machine but hard to split up manually. 
-It is designed for aggregating values by key. 
-This can be done in parallel because the final answer is obtained by adding the partial answers together.
-Thus the input is split up into chunks and each map task works on one piece. 
-In the map phase, each record is emitted as a key-value pair, with the category as the key and 1 as the value.
-Each map task only has the count for its bit of data so in the shuffle phase all the values for a particular key go to one machine. 
-Then the reduce phase adds them all up. 
+MapReduce handled data sets that are too big for one machine and hard to split up manually. 
+It aggregated values by key, which can be done in parallel because the final answer is the sum of the partial answers.
+Thus, the input was split up into chunks, one per map task, and each record become a (category, 1).
+Shuffle sent all values for a key to one machine, and reduce summed them. 
 If a task fails, task re-execution reruns it on other machine, which is safe because of the pure computations of map and reduce.
 
-Bigtable is a key organized table which allows a huge number of sparse columns and each cell can have multiple versions of the data. 
-It was designed for queries that cannot be done via sequential scanning, such as getting a particular record out of billions of rows in milliseconds. 
-The row is identified by a row key and the rows are kept in order so the table can be split up into contiguous ranges on different machines and looked up by range rather than having to scan the whole table.
-The columns are grouped into a column family which is stored and compressed together. 
-This means that the makeup of the column family needs to be known at table creation time. 
-However, columns are not predefined. 
-A column comes into existence when a value is written to it, so fields that are never used occupy no space.
+Bigtable was a table organised by key, with a very large number of sparse columns and multiple versions per cell. 
+It served queries that sequential scanning cannot serve efficiently, such as fetching one record from billions of rows in milliseconds. Rows were kept in order by row key, so the table could be split into contiguous ranges across machines and read by range rather than scanned. 
+Columns were grouped into column families, which were stored and compressed together, so families had to be declared at table creation. 
+Columns themselves appeared when a value was written, so unused fields took no space.
 
-\subsubsection{Current successors}
+\subsubsection{Current Successors}
 None of GFS, MapReduce or Bigtable was abandoned. 
 Each survives in a service that preserves the design while moving part of the work elsewhere. 
-Colossus still divides files into blocks and copies them, but it no longer records a chunk's location in a single node\cite{colossus2021}. 
-Spark keeps mapping records and merging them by key while holding intermediate results in memory rather than on disk\cite{sparkdocs}. 
-Cloud Bigtable still stores a table sorted by key with multiple versioned cells, yet the operator no longer administers the cluster\cite{bigtabledocs}. 
+Colossus still divides files into blocks and copies them, but it no longer records a chunk's location in a single node\parencite{colossus2021}. 
+Spark keeps mapping records and merging them by key while holding intermediate results in memory rather than on disk\parencite{sparkdocs}. 
+Cloud Bigtable still stores a table sorted by key with multiple versioned cells, yet the operator no longer administers the cluster\parencite{bigtabledocs}. 
 For a designer nowadays, the question is not whether these systems still run, but whether the three organisational choices they established still govern how storage, batch processing and keyed lookup must be separated.
 
 \begin{table}[htbp]
