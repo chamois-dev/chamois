@@ -2,6 +2,64 @@
 
 \subsubsection{Architecture Diagram}
 
+\subsubsection{Separation of the Three Data Components}
+
+\subsubsection{OpenStack Alternative}
+
+If company A is required to exclusively use the infrastructure in the future, it can be rebuilt on the OpenStack private cloud. 
+The overall logical architecture remains similar, but its managed cloud components are replaced with OpenStack services and self-managed software.
+Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterpart replaces.
+
+\begin{table}[H]
+  \centering
+  \caption{Components of the current design mapped onto an OpenStack private cloud}
+  \label{tab:b2-openstack}
+  \small
+  \renewcommand{\arraystretch}{1.45}
+  \setlength{\tabcolsep}{5pt}
+  {\hyphenpenalty=10000 \exhyphenpenalty=10000
+  \begin{tabular}{|p{3.0cm}|p{3.0cm}|p{3.5cm}|p{4.3cm}|}
+    \hline
+    \textbf{Current component} & \textbf{Managed service} & \textbf{OpenStack counterpart} & \textbf{Part replaced} \\
+    \hline
+    Application service and entry point &
+    Cloud Run &
+    Nova with Octavia &
+    Execution and request forwarding. Autoscaling must be rebuilt \\
+    \hline
+    Daily aggregation job &
+    Cloud Run Job &
+    A scheduled process on a Nova VM (cron or systemd timer)\\
+    \hline
+    Live response store &
+    Cloud SQL &
+    Nova with Cinder, self-managed database &
+    Machine and volume. Engine, backup and replication are self-managed \\
+    \hline
+    Export storage &
+    Cloud Storage &
+    Swift &
+    Object interface. Redundancy policy must be planned \\
+    \hline
+    Identity and access &
+    IAM &
+    Keystone &
+    Identity only. Policies and audit must be configured \\
+    \hline
+    Monitoring, logging and backup &
+    Platform provided &
+    Ceilometer, Aodh, Freezer and self-managed logging &
+    Monitoring, alerting and backup require deployment and maintenance \\
+    \hline
+  \end{tabular}}
+\end{table}
+
+When moving to a private cloud, there is a change in what is being operated on. 
+With a managed service, the team configures the services and monitors their metrics, while the provider takes care of the control plane and the underlying hardware.
+However in a private cloud the control-plane needs to be looked after including doing patches, version upgrades, capacity planning and fault finding. 
+The skillset required now goes beyond just the application layer to include things like virtualisation, storage, networks and databases. 
+Therefore the cost of a private cloud is not just the compute but the ongoing effort. 
+This is justified if there is a need for a dedicated environment for some form of compliance.
 The proposed architecture of the cloud survey platform is shown in Figure~\ref{fig:cloud-architecture}.
 
 \begin{figure}[H]
