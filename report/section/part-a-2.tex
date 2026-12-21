@@ -1,16 +1,17 @@
 \subsection{A-II Cloud Actors, Management Responsibilities and XMDrive}
-\subsubsection{The platform that Company A consumes and the survey service that Company A provides
-to respondents}
+
+\subsubsection{Identification of Cloud Actors}
 
 Company A assumes different roles in different service
 relationships: it consumes a cloud provider's platform to deploy
 its survey application, while providing the survey service to
 respondents.
-% ---------- Table: Cloud actors ----------
+
 \begin{table}[H]
 \centering
 \small
-
+\caption{Cloud Actors from Two Service Perspectives}
+\label{tab:cloud-actors}
 \begin{tabularx}{\textwidth}{
     @{}
     >{\raggedright\arraybackslash}p{0.15\textwidth}
@@ -63,27 +64,25 @@ None
 
 \textbf{Auditor}
 &
-Google Cloud’s independent SOC 2 Type II auditors (Ernst \& Young LLP or Coalfire, depending on the applicable report)
+Google Cloud’s independent SOC 2 Type II auditors (Ernst \& Young LLP or Coalfire, depending on the applicable report) \parencite{gcp_soc2_compliance}.
 &
 Independent PDPA compliance assessor commissioned by Company A
 \\
 
 \bottomrule
 \end{tabularx}
-
-\caption{Cloud Actors from Two Service Perspectives}
-\label{tab:cloud-actors}
 \end{table}
-\subsubsection{The division of management responsibility
-under IaaS, PaaS and SaaS}
+
+\subsubsection{Management Responsibilities under Different Service Models}
 
 Table~\ref{tab:survey-management} compares
 the division of management responsibility under IaaS, PaaS and SaaS.
 
-% ---------- Table: Management responsibilities ----------
 \begin{table}[H]
 \centering
 \small
+\caption{Management responsibilities for Company A's survey service under IaaS, PaaS and SaaS}
+\label{tab:survey-management}
 \begin{tabularx}{\textwidth}{
     @{}
     >{\raggedright\arraybackslash}p{0.24\textwidth}
@@ -134,8 +133,6 @@ Company A \\
 
 \bottomrule
 \end{tabularx}
-\caption{Management responsibilities for Company A's survey service under IaaS, PaaS and SaaS}
-\label{tab:survey-management}
 
 \par\smallskip
 \begin{minipage}{\textwidth}
@@ -154,21 +151,9 @@ survey on virtual machines in either a public or a private cloud.
 Choosing a service model therefore leaves the deployment model as a
 separate decision.
 
-Combining SaaS, PaaS and IaaS within one public cloud does not create
-a hybrid cloud. A hybrid cloud requires distinct cloud environments
-connected in a way that lets data and applications move between
-them~\parencite{nist2011}. Similarly, a Google Cloud VPC gives Company A a
-virtual network isolated from other VPC networks~\parencite{googlevpc}.
-The deployment remains public because the cloud infrastructure is
-offered for use by the general public~\parencite{nist2011}. A private cloud
-requires infrastructure reserved for one organisation's exclusive
-use~\parencite{nist2011}, so creating a VPC within a public cloud does not,
-by itself, establish a private cloud.
-
-
-
 \subsubsection{XMDrive Analysis}
-\paragraph{Service Model}
+
+\textbf{Service Model}
 
 XMDrive is \textbf{SaaS}. The provider manages the application, runtime,
 operating system, and underlying infrastructure. Students manage their
@@ -177,23 +162,25 @@ own files and sharing settings.
 Students have limited configuration options. For example, in Basic
 Settings, they can choose the language, the number of items per page,
 and the default sort order, as shown in
-Figure~\ref{fig:xmdrive-basic-settings}.. Students cannot change their storage quota
+Figure~\ref{fig:xmdrive-basic-settings}. Students cannot change their storage quota
 themselves.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{images/part-a-2/xmdrive-basic-settinggs.png}
+    \includegraphics[width=1\linewidth]{img/part-a-2-xmdrive-basic-settings.png}
     \caption{XMDrive Basic Settings}
     \label{fig:xmdrive-basic-settings}
 \end{figure}
 
-\paragraph{Deployment Model}
+\textbf{Deployment Model}
+
 The official documentation does not provide detailed information regarding the fact that XMDrive's underlying cloud infrastructure is provisioned exclusively for XMUM. But IPinfo lists XMUM in the
 \textit{Company} field for the IP address \texttt{218.208.8.50}, as shown in
 Figure\ref{fig:xmdrive-ipinfo}.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{images/part-a-2/xmdrive-ipinfo.png}
+    \includegraphics[width=1\linewidth]{img/part-a-2-xmdrive-ipinfo.png}
     \caption{XMDrive Ipinfo}
     \label{fig:xmdrive-ipinfo}
 \end{figure}
@@ -203,7 +190,8 @@ Under this assumption, XMDrive is classified as a \textbf{private cloud}. Becaus
 its cloud infrastructure
 provisioned for the exclusive use of XMUM.
 
-\paragraph{NIST characteristics it shows clearly or partly}
+\textbf{NIST characteristics it shows clearly or partly}
+
 \begin{table}[H]
 \centering
 \caption{NIST Cloud Characteristics in XMDrive}
@@ -241,9 +229,10 @@ Figure~\ref{fig:xmdrive-personal-storage}. \\
 \hline
 \end{tabularx}
 \end{table}
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{images/part-a-2/personalstorage.png}
+    \includegraphics[width=1\linewidth]{img/part-a-2-personalstorage.png}
     \caption{XMDrive Personal Storage}
     \label{fig:xmdrive-personal-storage}
 \end{figure}
