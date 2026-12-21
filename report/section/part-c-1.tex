@@ -1,7 +1,7 @@
-﻿\section{Part C}
+\section{Part C}
 \subsection{C-I Prototype and Cloud Deployment Plan}
 \subsubsection{Prototype Implementation}
-The prototype is a Go web application, run locally with "go run cmd/chamois/main.go". 
+The prototype is a Go web application, run locally with ``go run cmd/chamois/main.go''. 
 The server renders the pages, and submitting a rating updates only the result area without reloading the whole page. 
 Responses are stored in a SQLite file at data/sqlite.db, so no separate database server is installed. 
 The source is divided into packages by function, listed in Table~\ref{tab:c1-structure}, with the survey, authentication and dashboard packages kept separate from the database and template layers. 
