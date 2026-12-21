@@ -1,4 +1,4 @@
-\subsection{C-II Data processing.} 
+\subsection{C-II Data Processing.} 
 \subsubsection{MapReduce Process}
 
 % Step 1
@@ -6,6 +6,7 @@
 
 \begin{table}[H]
     \centering
+    \caption{Input and Split}
     \begin{tabular}{|l|p{0.72\textwidth}|}
         \hline
         \textbf{Input Split} &
@@ -27,11 +28,13 @@
 \end{table}
 
 % Step 2
-\textbf{Step 2: Records to Be Excluded}
+\textbf{Step 2: Preprocessing}
 
-
+Records to be excluded are listed in Table ~\ref{tab:step2}.
 \begin{table}[H]
     \centering
+    \caption{Data Preprocessing}
+    \label{tab:step2}
     \begin{tabular}{|l|l|p{0.52\textwidth}|}
         \hline
         \textbf{Record} &
@@ -40,11 +43,11 @@
         \hline
         r07 Poor &
         Split 3 &
-        Duplicate response ID already present in Split 2. \\
+        Duplicate response ID already present in Split 2. The first occurrence is retained. \\
         \hline
         r11 Gd &
         Split 3 &
-        Invalid rating. Delete all duplicate records, except for the first one.\\
+        Invalid rating value (``Gd''). Delete all duplicate records, except for the first one.\\
         \hline
     \end{tabular}
 \end{table}
@@ -56,6 +59,7 @@
 
 \begin{table}[H]
     \centering
+    \caption{Map Operation}
     \begin{tabular}{|l|p{0.72\textwidth}|}
         \hline
         \textbf{Input Split} &
@@ -73,15 +77,15 @@
     \end{tabular}
 \end{table}
 
-\newpage
 
 % Step 4
 
-\textbf{Step 4: Shuffle}
+\textbf{Step 4: Shuffle and Sort}
 
 
 \begin{table}[H]
     \centering
+    \caption{Shuffle and Sort Operation}
     \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
         \hline  
         \textbf{Key} &
@@ -101,6 +105,7 @@
 
 \begin{table}[H]
     \centering
+    \caption{Reduce Operation}
     \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
         \hline
         \textbf{Key} &
@@ -120,6 +125,8 @@
 
 \begin{table}[H]
     \centering
+    \caption{Result and Verification}
+    \label{step6}
     \begin{tabular}{|p{0.4\textwidth}|p{0.4\textwidth}|}
         \hline
         \textbf{Status} & \textbf{Quantity} \\
@@ -145,7 +152,7 @@ The totals are consistent.
 \textbf{Input Data}
 
 
-        The original dataset from Table 2 was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
+        The original dataset from Table~\ref{step6} was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
     \begin{figure}[H]
         \centering
         \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{img/synthetic_survey_responses.png}
@@ -173,15 +180,15 @@ def summarize(responses):
 
     return {row.category: row["count"] for row in counts.collect()}
 \end{lstlisting}
-This function mainly implements three functions:
+This function performs three main operations:
 \begin{itemize}
     \item Identify duplicate records.
     \item Determine if the rating is valid.
     \item Count the number of each rating category.
 \end{itemize}
-This statistical function groups and sorts by ID.Records with the same ID are assigned to the same window group. If the sequence number of a given ID within its group is greater than 1, mark it as a \textit{duplicate}.
+This statistical function groups and sorts by ID. Records with the same ID are assigned to the same window group. If the sequence number of a given ID within its group is greater than 1, mark it as a \textit{duplicate}.
 
-The following has been predefined in the program:
+Rating options have been predefined in the program:
 \begin{lstlisting}
     RATINGS = ("Good", "OK", "Poor")
 \end{lstlisting}
@@ -243,10 +250,9 @@ Distributed processing allows large volumes of data
 to be processed in parallel by splitting the work
 into tasks that run across a cluster.
 
-In a distributed environment, each executor can read
-the HDFS blocks stored on its own node. Moving the
-computation closer to the data minimises network
-traffic and enables parallel and distributed execution.
+In a distributed environment, Spark can schedule tasks close 
+to the HDFS blocks they need to access, reducing network 
+traffic when data locality is achieved.
 
 However, in this experiment, all tasks were executed
 on a single machine using \texttt{local[2]}. Both
