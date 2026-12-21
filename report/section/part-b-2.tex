@@ -83,11 +83,11 @@ If an application instance fails, Google Cloud Run stops routing requests to tha
 Company A's survey system provides a public HTTPS endpoint for
 respondents to submit surveys through the Cloud Run service. Staff
 members must sign in with their company accounts before looking up
-responses or viewing reports. The application checks on the server
-whether each staff member is authorised to perform the requested
-operation. Authorised support staff can retrieve a response by its ID
-from Cloud SQL, and staff with report access can view daily reports
-stored in Cloud Storage through the application.
+responses or viewing reports.  Authorised support staff can retrieve a response by its ID
+from Cloud SQL and access the management dashboard. Staff with report access can view daily reports
+stored in Cloud Storage through the application. What's more, Cloud Scheduler triggers a Cloud Run Job
+ daily to perform automated batch processing. This job generates the reports that will be stored subsequently 
+ stored in Cloud Storage. Both cloud storage and Cloud SQL database are backed up.
 
 During a survey campaign, the Cloud Run service adds instances as
 request volume increases and releases excess instances as traffic
