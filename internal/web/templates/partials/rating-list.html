@@ -1,0 +1,39 @@
+{{ define "rating-list" }}
+<section class="card mx-auto flex max-w-md flex-col gap-6">
+	<div class="space-y-1 text-center">
+		<h1 class="text-xl font-semibold">How was your experience?</h1>
+		<p class="text-sm text-slate-500">
+			Choose an option below to submit your feedback.
+		</p>
+	</div>
+
+	<form
+		hx-post="/surveys"
+		hx-target="this"
+		hx-swap="outerHTML"
+		class="flex flex-col gap-4"
+	>
+		<fieldset class="grid gap-2">
+			<legend class="sr-only">Rating</legend>
+			{{ range .Names }}
+				<label class="cursor-pointer">
+					<input
+						type="radio"
+						name="rating"
+						value="{{ . }}"
+						id="{{ . }}"
+						class="peer sr-only"
+						required
+					/>
+					<span
+						class="block rounded-lg border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition hover:border-slate-400 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400"
+					>{{ . }}</span
+					>
+				</label>
+			{{ end }}
+		</fieldset>
+
+		<button type="submit" class="btn">Submit</button>
+	</form>
+</section>
+{{ end }}

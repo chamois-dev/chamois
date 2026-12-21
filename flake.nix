@@ -16,6 +16,10 @@
       devShells.${system}.default = pkgs.mkShell {
         buildInputs = with pkgs; [
           bibtex-tidy
+          bun
+          go
+          just
+          mermaid-cli
         ];
       };
     };

@@ -1,0 +1,36 @@
+{{ define "title" }}Dashboard · Chamois{{ end }}
+{{ define "content" }}
+<div class="flex flex-col gap-6">
+	<h1 class="text-2xl font-semibold">Dashboard</h1>
+
+	<div class="grid gap-4 sm:grid-cols-2">
+		<label for="survey-query" class="card flex flex-col gap-1.5 p-4">
+			<span class="label">Survey ID</span>
+			<input
+				name="id"
+				type="number"
+				hx-get="/survey"
+				hx-target="#result"
+				id="survey-query"
+				placeholder="e.g. 1"
+				class="input"
+			/>
+		</label>
+
+		<label for="report-query" class="card flex flex-col gap-1.5 p-4">
+			<span class="label">Report date</span>
+			<input
+				name="date"
+				type="date"
+				hx-get="/dashboard/report"
+				hx-target="#result"
+				id="report-query"
+				required
+				class="input"
+			/>
+		</label>
+	</div>
+
+	<div id="result"></div>
+</div>
+{{ end }}

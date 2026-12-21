@@ -1,0 +1,20 @@
+{{ define "survey-query-result" }}
+{{ if .Found }}
+	<dl class="card grid gap-4 text-sm sm:grid-cols-3">
+		<div>
+			<dt class="text-slate-500">ID</dt>
+			<dd class="mt-0.5 font-medium">{{ .ID }}</dd>
+		</div>
+		<div>
+			<dt class="text-slate-500">Rating</dt>
+			<dd class="mt-0.5 font-medium">{{ .Rating }}</dd>
+		</div>
+		<div>
+			<dt class="text-slate-500">Created At</dt>
+			<dd class="mt-0.5 font-medium">{{ .CreatedAt }}</dd>
+		</div>
+	</dl>
+{{ else }}
+	<p class="card text-sm text-slate-500">Survey not found.</p>
+{{ end }}
+{{ end }}

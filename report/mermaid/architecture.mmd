@@ -1,0 +1,81 @@
+---
+config:
+  themeVariables:
+    fontFamily: "Times New Roman"
+    fontSize: 24px
+  flowchart:
+    nodeSpacing: 60
+    rankSpacing: 80
+    padding: 20
+---
+graph LR
+    %%% Generate with command:
+    %%% `mmdc -i report/mermaid/architecture.mmd -o report/img/architecture.pdf`
+    %%%
+    %%% Preview on https://mermaid.live/
+
+    users["Respondents"]
+    staff["Authorized staff"]
+
+    users ~~~ staff
+    users --> |HTTPS| https_endpoint
+    staff --> |HTTPS| https_endpoint
+
+    https_endpoint --> |POST /surveys| submit_survey
+    https_endpoint --> |POST /login| login
+
+    subgraph google_cloud["Google Cloud - Deployment Boundary"]
+        direction LR
+
+        https_endpoint["HTTPS Endpoint"]
+
+        subgraph application_zone["Application Trust Zone"]
+            subgraph app["Cloud Run Service"]
+                direction TB
+
+                submit_survey["Survey Submission"]
+                login["Staff Authentication"]
+                dashboard["Management Dashboard"]
+                daily_report["Daily Report Access"]
+                query_report["Support-desk Lookup"]
+            end
+
+            subgraph batch["Batch Processing"]
+                cloud_scheduler["Cloud Scheduler"]
+                pyspark["Cloud Run Job - PySpark"]
+            
+                cloud_scheduler --> |Daily trigger| pyspark
+            end
+        end
+
+        subgraph data_zone["Protected Data Zone"]
+            subgraph data["Data"]
+                direction TB
+
+                cloud_sql@{shape: cyl, label: "Cloud SQL"}
+                cloud_storage@{shape: cyl, label: "Cloud Storage"}
+            end
+
+            subgraph backup["Backup"]
+                cross_regions_backup@{shape: cyl, label: "Cross-Region Backup"}
+            end
+        end
+    end
+
+    submit_survey --> |Validate and store| cloud_sql
+
+    login -.-> |GET /dashboard| dashboard
+    login -.-> |GET /dashboard/report| daily_report
+    login -.-> |GET /survey| query_report
+
+    daily_report --> |Read generated report| cloud_storage
+    query_report --> |Lookup response by ID| cloud_sql
+    pyspark --> |Export daily report| cloud_storage
+    pyspark --> |Retrieve responses| cloud_sql
+
+    cloud_sql --> |Backup| cross_regions_backup
+    cloud_storage --> |Backup| cross_regions_backup
+
+    style google_cloud stroke:#2563eb,stroke-width:2px
+    style application_zone stroke:#f59e0b,stroke-width:2px,stroke-dasharray:5 5
+    style data_zone stroke:#dc2626,stroke-width:2px,stroke-dasharray:5 5

@@ -61,3 +61,72 @@ However in a private cloud the control-plane needs to be looked after including 
 The skillset required now goes beyond just the application layer to include things like virtualisation, storage, networks and databases. 
 Therefore the cost of a private cloud is not just the compute but the ongoing effort. 
 This is justified only if there is a need for a dedicated environment for some form of compliance.
+The proposed architecture of the cloud survey platform is shown in Figure~\ref{fig:cloud-architecture}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{img/architecture.pdf}
+	\caption{Architecture of the Cloud Survey Platform}
+	\label{fig:cloud-architecture}
+\end{figure}
+
+\subsubsection{Separation of the Three Data Components}
+
+Since the live store, exported files and daily aggregation jobs have different functions, 
+they are broken up into 3 parts which are each handled by a separate service.
+
+The live store is powered by Cloud SQL. 
+The data can be retrieved by ID allowing the system to find the correct row rather than having to scan the whole table. 
+Also, the data is added per record with each commit adding another row to the table.
+The exported files are kept in Cloud Storage. 
+This part takes the data out of the database and puts it into a file which is then left alone. 
+The requirement here is that the file should contain all the information and be readable and able to be kept around for some time.
+The daily aggregation job is done via a Cloud Run Job using PySpark. 
+All the responses for a particular day are looked at and summarized by category. 
+If the same day is run again the same answer is returned.
+
+Previously the live store was done via Bigtable and the records could be found by key. 
+The exported files were similar to what GFS had, which is complete and not changed after creation. 
+The aggregation of a days responses is what MapReduce was designed for and now this is done via Cloud Run Job. 
+None of these were inherited but took over and had their own implementation. 
+Table~\ref{tab:b2-data} summarizes the three components, their purposes and
+the roles they occupy.
+
+\begin{table}[H]
+	\centering
+	\caption{The three data components and the roles they occupy}
+	\label{tab:b2-data}
+	\begin{tabular}{|P{3.0cm}|P{3.4cm}|P{5.0cm}|P{2.5cm}|}
+		\hline
+		\textbf{Component}
+		 & \textbf{Purpose}
+		 & \textbf{Corresponding role}
+		 & \textbf{Service}
+		\\
+		\hline
+		Live response store
+		 & Fetch or add one response by its identifier
+		 & Bigtable. Keyed access to one record, without scanning the table
+		 & Cloud SQL
+		\\
+		\hline
+		Exported files
+		 & Hold computed output unchanged for review and archiving
+		 & GFS. Complete files kept intact and read as a whole
+		 & Cloud Storage
+		\\
+		\hline
+		Daily aggregation job
+		 & Count a whole day of responses by category
+		 & MapReduce. Batch aggregation over a complete dataset
+		 & Cloud Run Job (PySpark)
+		\\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsubsection{Selected Service Model and Deployment Model}
+
+The selected service model is PaaS, provided by Google Cloud through Cloud Run. Under this model, application is packaged as a container deployed by the customer, and Google manages the underlying infrastructure, the operating system, and the runtime. A realistic IaaS alternative is Amazon EC2, which requires the customer to manage the virtual machine, operating system, scaling policy, etc. Amazon EC2 would be suitable if customized operating systems, persistent background processes, or host-level access were required.
+
+In addition, the selected deployment model is public cloud, because the service runs on infrastructure operated by Google Cloud. A realistic alternative is a private cloud based on OpenStack, providing infrastructure dedicated to Company A. External respondents could access the survey through a public HTTPS endpoint, while the database and internal services remain protected. Public cloud is selected because it moves infrastructure management to the provider and supports rapid, elastic deployment. Private cloud would offer greater infrastructure control but require additional effort to manage servers, networking, storage, scaling, and publish the survey through its own public HTTPS entry point.
