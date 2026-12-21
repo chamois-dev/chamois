@@ -1,7 +1,8 @@
-\subsection{MapReduce Process}
+\subsection{C-II Data processing.} 
+\subsubsection{MapReduce Process}
 
 % Step 1
-\subsubsection{Step 1: Input and Split}
+\textbf{Step 1: Input and Split}
 
 \begin{table}[H]
     \centering
@@ -26,7 +27,8 @@
 \end{table}
 
 % Step 2
-\subsubsection{Step 2: Records to Be Excluded}
+\textbf{Step 2: Records to Be Excluded}
+
 
 \begin{table}[H]
     \centering
@@ -48,7 +50,9 @@
 \end{table}
 
 % Step 3
-\subsubsection{Step 3: Map}
+
+\textbf{Step 3: Map}
+
 
 \begin{table}[H]
     \centering
@@ -72,7 +76,9 @@
 \newpage
 
 % Step 4
-\subsubsection{Step 4: Shuffle}
+
+\textbf{Step 4: Shuffle}
+
 
 \begin{table}[H]
     \centering
@@ -91,7 +97,7 @@
 \end{table}
 
 % Step 5
-\subsubsection{Step 5: Reduce}
+\textbf{Step 5: Reduce}
 
 \begin{table}[H]
     \centering
@@ -110,7 +116,7 @@
 \end{table}
 
 % Step 6
-\subsubsection{Step 6: Result and Verification}
+\textbf{Step 6: Result and Verification}
 
 \begin{table}[H]
     \centering
@@ -135,15 +141,19 @@
 
 The totals are consistent.
 
-\subsection{PySpark Implementation and Result Verification}
-\subsubsection{Input Data}
+\subsubsection{PySpark Implementation and Result Verification}
+\textbf{Input Data}
+
+
         The original dataset from Table 2 was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
-    \begin{figure}[H]`
+    \begin{figure}[H]
         \centering
-        \includegraphics[width=1\linewidth]{img/synthetic_survey_responses.png}
+        \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{img/synthetic_survey_responses.png}
         \caption{36 Extended Synthetic Survey Responses}
     \end{figure}
-\subsubsection{PySpark Implementation}
+
+\textbf{PySpark Implementation}
+
     \begin{lstlisting}[
     caption={PySpark implementation for data cleaning and rating counting},
     label={lst:rating-count}
@@ -178,7 +188,9 @@ The following has been predefined in the program:
 If a rating does not fall into one of these three categories, mark it as invalid.
 
 For the remaining valid records, they calculated the counts based on the ratings.
-\subsubsection{Execution and Output}
+
+\textbf{Execution and Output}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{img/terminal_output.png}
@@ -191,9 +203,9 @@ For the remaining valid records, they calculated the counts based on the ratings
     \label{ratingCSVOutput}
 \end{figure}
 The first 12 records were processed separately to verify the manual MapReduce trace. The same program was then applied to the extended dataset of 36 records, Figure \ref{ratingCSVOutput}. Both results matched their respective manual counts.
-\subsection{Discussion of Distributed Data Processing}
+\subsubsection{Discussion of Distributed Data Processing}
+\textbf{Spark Partitions}
 
-\subsubsection{Spark Partitions}
 
 A partition is a logical subdivision of a dataset that
 allows data to be processed in parallel. The Spark driver
@@ -211,7 +223,7 @@ execute tasks concurrently. The execution output
 confirmed that the input dataset was divided into
 two partitions.
 
-\subsubsection{Why Spark Generally Replaced Hadoop MapReduce}
+\textbf{Why Spark Generally Replaced Hadoop MapReduce}
 
 Hadoop MapReduce writes intermediate results to disk,
 whereas Spark can keep intermediate results in memory,
@@ -224,7 +236,8 @@ Java and SQL.
 Spark replaces MapReduce as the processing engine
 while still supporting HDFS and YARN.
 
-\subsubsection{Limitations of Running on a Single Machine}
+
+\textbf{Limitations of Running on a Single Machine}
 
 Distributed processing allows large volumes of data
 to be processed in parallel by splitting the work
@@ -249,7 +262,9 @@ worker node failures.
 Furthermore, the dataset contains only 36 records.
 The overhead of starting Spark and scheduling tasks
 may exceed the actual processing time.
-\subsubsection{Whether Company A Needs Distributed Processing}
+
+
+\textbf{Whether Company A Needs Distributed Processing}
 
 Company A receives approximately 500 survey responses
 per day, with an average record size of 1 KB.
