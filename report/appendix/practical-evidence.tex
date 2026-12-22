@@ -79,3 +79,23 @@ The local prototype was exercised as follows:
 	\caption{The exported CSV file stored in XMDrive as the shared copy.}
 	\label{fig:c1-xmdrive}
 \end{figure}
+
+\begin{lstlisting}[
+    caption={PySpark implementation for data cleaning and rating counting},
+    label={lst:rating-count}
+]
+def summarize(responses):
+    order = Window.partitionBy("id").orderBy("row_number")
+
+    category = (
+        F.when(F.row_number().over(order) > 1, "duplicate")
+        .when(F.col("rating").isin(*RATINGS), F.col("rating"))
+        .otherwise("invalid")
+    )
+
+    counts = responses.withColumn(
+        "category", category
+    ).groupBy("category").count()
+
+    return {row.category: row["count"] for row in counts.collect()}
+\end{lstlisting}

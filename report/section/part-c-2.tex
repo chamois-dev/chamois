@@ -162,26 +162,8 @@ The original dataset from Table~\ref{tab:step1} was extended to 36 synthetic sur
 
 \textbf{PySpark Implementation}
 
-    \begin{lstlisting}[
-    caption={PySpark implementation for data cleaning and rating counting},
-    label={lst:rating-count}
-]
-def summarize(responses):
-    order = Window.partitionBy("id").orderBy("row_number")
+The function \texttt{summarize()} shown in Listing~\ref{lst:rating-count} performs three main operations:
 
-    category = (
-        F.when(F.row_number().over(order) > 1, "duplicate")
-        .when(F.col("rating").isin(*RATINGS), F.col("rating"))
-        .otherwise("invalid")
-    )
-
-    counts = responses.withColumn(
-        "category", category
-    ).groupBy("category").count()
-
-    return {row.category: row["count"] for row in counts.collect()}
-\end{lstlisting}
-This function performs three main operations:
 \begin{itemize}
     \item Identify duplicate records.
     \item Determine if the rating is valid.
