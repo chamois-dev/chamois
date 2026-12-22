@@ -343,7 +343,12 @@ to deploy and manage.
 Therefore, Company A does not currently require
 distributed processing. A relational database is
 sufficient for daily rating counts.
-\subsection{Relection}
+
+\subsection{Reflection}
+
+\subsubsection{Problem Encountered and Solution}
+
+Initially, htmx was loaded from an external CDN, which introduce additional network latency. To address this issue, htmx JavaScript files was downloaded and embedded into the Go application. This allowed the file to be served directly by the application server, eliminating the dependency on the external CDN.
 
 The biggest limatation with prototypes is that anyone can register without needing to verify his identity. 
 This creates the possibility for Sybil attacks: An attacker can possess multiple fake identities, leading the system 
