@@ -57,6 +57,40 @@ go run cmd/chamois/main.go
 | CHAMOIS_PORT             | int    | `8080`      | HTTP port                            |
 | CHAMOIS_SESSION_LIFETIME | int    | `120`       | Session lifetime in minutes          |
 
+## Survey Rating Counts with PySpark
+
+### Requirements
+
+- Python 3
+- OpenJDK 21
+
+### Environment Setup
+
+0. Create a virtual environment
+   ```bash
+   cd survey-rating-processing
+   python3 -m venv .venv
+   ```
+1. Activate the virtual environment
+   ```bash
+   source .venv/bin/activate
+   ```
+2. Install dependencies
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+### Usage
+
+- Verify manual tracing
+  ```bash
+  python rating_count.py --check
+  ```
+- Process exported CSV file
+  ```bash
+  python rating_count.py --input /path/to/exported/csv
+  ```
+
 ## Development
 
 ### Tech Stack

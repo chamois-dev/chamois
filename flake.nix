@@ -20,6 +20,8 @@
           go
           just
           mermaid-cli
+          openjdk
+          python3
         ];
       };
     };
