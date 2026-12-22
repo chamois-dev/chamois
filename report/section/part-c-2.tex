@@ -107,6 +107,7 @@ Records to be excluded are listed in Table ~\ref{tab:step2}.
 \begin{table}[H]
     \centering
     \caption{Reduce Operation}
+    \label{tab:reduce}
     \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
         \hline
         \textbf{Key} &
@@ -163,7 +164,25 @@ The original dataset from Table~\ref{tab:step1} was extended to 36 synthetic sur
 \textbf{PySpark Implementation}
 
 The function \texttt{summarize()} shown in Listing~\ref{lst:rating-count} performs three main operations:
+\begin{lstlisting}[
+    caption={PySpark implementation for data cleaning and rating counting},
+    label={lst:rating-count}
+]
+def summarize(responses):
+    order = Window.partitionBy("id").orderBy("row_number")
 
+    category = (
+        F.when(F.row_number().over(order) > 1, "duplicate")
+        .when(F.col("rating").isin(*RATINGS), F.col("rating"))
+        .otherwise("invalid")
+    )
+
+    counts = responses.withColumn(
+        "category", category
+    ).groupBy("category").count()
+
+    return {row.category: row["count"] for row in counts.collect()}
+\end{lstlisting}
 \begin{itemize}
     \item Identify duplicate records.
     \item Determine if the rating is valid.
@@ -192,7 +211,59 @@ For the remaining valid records, they calculated the counts based on the ratings
     \caption{Rating Count CSV Output}
     \label{ratingCSVOutput}
 \end{figure}
-The first 12 records were processed separately to verify the manual MapReduce trace. The same program was then applied to the extended dataset of 36 records, Figure \ref{ratingCSVOutput}. Both results matched their respective manual counts.
+The rating count  output in terminal is shown in \ref{fig:AggregationResult}.
+Based on the manual MapReduce process performed in the previous step, the expected results are shown in table \ref{tab:reduce}.
+Meanwhile, we obtained the expected processing results for the 36 records through manual MapReduce calculations.
+The results are shown in the table.
+
+\begin{table}[H]
+    \centering
+    \caption{Reduce Operation for 36 records}
+    \label{tab:36}
+    \begin{tabular}{|p{0.25\textwidth}|p{0.55\textwidth}|}
+        \hline
+        \textbf{Key} &
+        \textbf{Reduce Output} \\
+        \hline
+        Good & (Good, 14) \\
+        \hline
+        OK & (OK, 9) \\
+        \hline
+        Poor & (Poor, 7) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Of the 36 records, three are duplicates and three are invalid.
+
+The following codes show how to verify whether the actual computation
+ results for both the 36-record and 12-record datasets exactly match the expected results obtained through manual calculations.
+\begin{lstlisting}
+    def check_manual_counts(responses, totals):
+    original = summarize(
+        responses.filter(F.col("row_number") <= 12)
+    )
+
+    checks = [
+        ("Table 2", original, 
+         {"Good": 5, "OK": 3, "Poor": 2,
+          "duplicate": 1, "invalid": 1}),
+
+        ("Full CSV", totals,
+         {"Good": 14, "OK": 9, "Poor": 7,
+          "duplicate": 3, "invalid": 3}),
+    ]
+
+    for name, actual, expected in checks:
+        if actual != expected:
+            raise ValueError(
+                f"{name}: expected {expected}, got {actual}"
+            )
+        print(f"{name} manual check: PASS {expected}")
+\end{lstlisting}
+
+The first 12 records were processed separately to verify the manual MapReduce trace. The same program was then applied to the extended dataset of 36 records, 
+Figure \ref{ratingCSVOutput}. Both results matched their respective manual counts.
 \subsubsection{Discussion of Distributed Data Processing}
 \textbf{Spark Partitions}
 
