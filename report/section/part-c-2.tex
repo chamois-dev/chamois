@@ -7,6 +7,7 @@
 \begin{table}[H]
     \centering
     \caption{Input and Split}
+    \label{tab:step1}
     \begin{tabular}{|l|p{0.72\textwidth}|}
         \hline
         \textbf{Input Split} &
@@ -47,7 +48,7 @@ Records to be excluded are listed in Table ~\ref{tab:step2}.
         \hline
         r11 Gd &
         Split 3 &
-        Invalid rating value (``Gd''). Delete all duplicate records, except for the first one.\\
+        Invalid rating. Not one of Good, OK or Poor. \\
         \hline
     \end{tabular}
 \end{table}
@@ -152,7 +153,7 @@ The totals are consistent.
 \textbf{Input Data}
 
 
-        The original dataset from Table~\ref{step6} was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
+The original dataset from Table~\ref{tab:step1} was extended to 36 synthetic survey responses, including three duplicate records and three invalid ratings. The dataset was stored in a CSV file containing three fields: id, rating and created\_at.
     \begin{figure}[H]
         \centering
         \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{img/synthetic_survey_responses.png}
