@@ -1,0 +1,107 @@
+\section{Part A}
+
+\subsection{A-I Cloud Service Characteristics}
+
+Company A is an organization with about 500 survey submissions per day, peaks of up to 50 requests per second for 10 minutes during a campaign launch, and an IT team of only three members. Whether Company A's survey service is a cloud service needs to be determined by NIST's five characteristics \parencite{nist2011}.
+
+\begin{table}[H]
+	\centering
+	\caption{Application of NIST Essential Characteristics to Company A's Survey Service}
+	\label{tab:nist-characteristics}
+	\begin{tabular}{|P{6cm}|P{10cm}|}
+		\hline
+		\textbf{NIST essential characteristic}
+		 & \textbf{Corresponding example in Company A's proposed survey service}
+		\\
+		\hline
+		\textbf{On-demand self-service}
+		 & IT staff provision computing and storage resources through a
+		console or API without requiring manual intervention from the
+		cloud provider for each request.
+		\\
+		\hline
+		\textbf{Broad network access}
+		 & Respondents access and submit the survey from mobile phones or
+		computers through standard HTTPS connections.
+		\\
+		\hline
+		\textbf{Resource pooling}
+		 & The provider dynamically assigns and reassigns computing and
+		storage resources to Company A from a shared resource pool
+		according to demand, while maintaining tenant isolation.
+		\\
+		\hline
+		\textbf{Rapid elasticity}
+		 & The platform can adjust capacity to accommodate campaign peaks
+		of up to 50 requests per second for 10 minutes, then release
+		excess capacity as demand falls. Whether additional capacity is
+		necessary depends on performance measurements, scaling policies
+		and quota limits.
+		\\
+		\hline
+		\textbf{Measured service}
+		 & The platform monitors and reports request volumes, computing
+		usage and storage consumption to support resource control and
+		cost management. Actual charges depend on the pricing rules.
+		\\
+		\hline
+	\end{tabular}
+\end{table}
+
+Distinguish scalability, elasticity and resilience:
+
+\begin{enumerate}
+	\item Scalability: The ability to handle more work by adding capacity.
+	\item Elasticity: Add capacity and release it as
+	      demand changes.
+	\item Resilience: Maintaining service or recovering when failures occur
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{img/part-a-1-comparison-of-scalability-elasticity-resilience.png}
+	\caption{Conceptual comparison of scalability, elasticity and resilience}
+	\label{fig:part-a-1-comparison-of-scalability-elasticity-resilience}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Comparison of NIST Essential Characteristics in a Local Cluster and a Grid}
+	\label{tab:cluster-grid-nist}
+	\begin{tabular}{|P{4cm}|P{5cm}|P{5cm}|}
+		\hline
+		\textbf{NIST essential characteristic}
+		 & \textbf{A local cluster}
+		 & \textbf{A grid}
+		\\
+		\hline
+		\textbf{On-demand self-service}
+		 & No: Users cannot directly provision computing and
+		storage resources themselves and generally require
+		administrator configuration.
+		 & No: Resource allocation is controlled by the sites, not the user.
+		\\
+		\hline
+		\textbf{Broad network access}
+		 & Yes
+		 & Yes
+		\\
+		\hline
+		\textbf{Resource pooling}
+		 & Yes
+		 & Yes
+		\\
+		\hline
+		\textbf{Rapid elasticity}
+		 & No: The number of machines in a local cluster is fixed; adding or removing resources requires manual intervention by an administrator.
+		 & No: Grid resources are distributed across institutional sites with no unified automatic scaling mechanism, and adding capacity may require coordination among institutions.
+		\\
+		\hline
+		\textbf{Measured service}
+		 & No: System logs alone do not necessarily provide complete
+		automatic resource metering, control and reporting.
+		 & No: Quotas and queue records do not prove metering of actual resource usage
+		\\
+		\hline
+	\end{tabular}
+\end{table}

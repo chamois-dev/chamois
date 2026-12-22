@@ -78,6 +78,44 @@ The service is configured with a minimum of zero instances and a maximum of five
 
 If an application instance fails, Google Cloud Run stops routing requests to that instance. Other healthy instances continue processing requests, while replacement capacity is created. Since application data is stored externally in Google Cloud SQL rather than inside individual containers, replacing an instance does not cause persistent data loss.
 
+\subsubsection{Access Control, Resource Limits, and Personal Data Protection}
+
+Company A's survey system provides a public HTTPS endpoint for
+respondents to submit surveys through the Cloud Run service. Staff
+members must sign in with their company accounts before looking up
+responses or viewing reports.  Authorised support staff can retrieve a response by its ID
+from Cloud SQL and access the management dashboard. Staff with report access can view daily reports
+stored in Cloud Storage through the application. What's more, Cloud Scheduler triggers a Cloud Run Job
+ daily to perform automated batch processing. This job generates the reports that will be stored subsequently 
+ stored in Cloud Storage. Both cloud storage and Cloud SQL database are backed up.
+
+During a survey campaign, the Cloud Run service adds instances as
+request volume increases and releases excess instances as traffic
+returns to normal. The service is configured with a maximum of
+five instances to control compute usage and reduce pressure
+on Cloud SQL connections during peak periods
+\parencite{cloud-run-max-instances}. Company A monitors the
+container instance count in Cloud Monitoring to determine
+whether the service approaches the configured limit during the
+campaign and scales back afterwards \parencite{cloud-run-monitoring}.
+
+Company A informs respondents of the purpose of data collection before
+they submit the survey, collects only the information necessary for
+that purpose, and uses HTTPS to protect responses in transit. Raw
+responses are stored in Cloud SQL, and the application returns only
+the fields needed to handle a support request. Cloud Scheduler
+triggers a Cloud Run job once a day to read the responses from Cloud
+SQL and write a report containing only aggregate rating counts to
+Cloud Storage. Under the case study's retention requirement, raw
+responses are deleted after three years, and backups containing
+personal data are subject to corresponding expiry rules. These
+measures support the Security and Retention Principles of Malaysia's
+Personal Data Protection Act (PDPA) \parencite{pdpa-principles}. If
+cross-region backups involve transferring personal data outside
+Malaysia, Company A must verify and meet the applicable cross-border
+transfer requirements before enabling those backups
+\parencite{pdpa-cross-border}.
+
 \subsubsection{OpenStack Alternative}
 
 If company A is required to exclusively use the infrastructure in the future, it can be rebuilt on the OpenStack private cloud.
@@ -136,4 +174,3 @@ However in a private cloud the control-plane needs to be looked after including 
 The skillset required now goes beyond just the application layer to include things like virtualisation, storage, networks and databases.
 Therefore the cost of a private cloud is not just the compute but the ongoing effort.
 This is justified if there is a need for a dedicated environment for some form of compliance.
-
