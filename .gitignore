@@ -476,3 +476,6 @@ dist
 .tern-port
 
 tmp/
+
+# Python virtual environment
+.venv/
