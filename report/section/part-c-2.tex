@@ -350,9 +350,11 @@ sufficient for daily rating counts.
 
 Initially, htmx was loaded from an external CDN, which introduce additional network latency. To address this issue, htmx JavaScript files was downloaded and embedded into the Go application. This allowed the file to be served directly by the application server, eliminating the dependency on the external CDN.
 
-The biggest limatation with prototypes is that anyone can register without needing to verify his identity. 
+\subsubsection{Limitation and Improvement of Prototype}
+
+The biggest limitation with prototypes is that anyone can register without needing to verify his identity. 
 This creates the possibility for Sybil attacks: An attacker can possess multiple fake identities, leading the system 
-to mistakenly believe that these accounts belong to different, distinct users—thereby undermining the "one person, one vote" principle.
+to mistakenly believe that these accounts belong to different, distinct users—thereby undermining the ``one person, one vote'' principle.
 The voting results will no longer be accurate. Moreover, since the identities of those who 
 register are not verified, every user remains anonymous to the system, making it difficult to track instances of improper voting.
 
