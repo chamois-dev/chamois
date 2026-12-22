@@ -272,4 +272,13 @@ to deploy and manage.
 Therefore, Company A does not currently require
 distributed processing. A relational database is
 sufficient for daily rating counts.
+\subsection{Relection}
 
+The biggest limatation with prototypes is that anyone can register without needing to verify his identity. 
+This creates the possibility for Sybil attacks: An attacker can possess multiple fake identities, leading the system 
+to mistakenly believe that these accounts belong to different, distinct users—thereby undermining the "one person, one vote" principle.
+The voting results will no longer be accurate. Moreover, since the identities of those who 
+register are not verified, every user remains anonymous to the system, making it difficult to track instances of improper voting.
+
+The improvements addressing this issue are as follows: During registration, link the user's account to their email 
+address using a verification code. Each email address can be used to register only one account.
