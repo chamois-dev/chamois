@@ -1,5 +1,35 @@
 \section{Practical Evidence}
 
+\subsection*{C-I Walkthrough}
+
+The local prototype was exercised as follows:
+
+\begin{enumerate}
+	\item The server was started with \texttt{go run cmd/chamois/main.go}, and the
+	survey page was opened at \texttt{http://localhost:8080}.
+
+	\item A valid rating (\texttt{Good}) was submitted. The \texttt{survey} table
+	in \texttt{data/sqlite.db} was checked, and the new row was present
+	(Figure~\ref{fig:c1-valid}).
+
+	\item An invalid rating (\texttt{Gd}) was submitted. The server returned
+	HTTP 400, and the \texttt{survey} table was unchanged
+	(Figure~\ref{fig:c1-invalid}).
+
+	\item The server was stopped and restarted. The dashboard lookup still
+	returned the previously stored response (Figure~\ref{fig:c1-restart}).
+
+	\item The logs were inspected. An accepted submission produced a
+	\texttt{survey created} entry at DEBUG level and the request returned
+	HTTP 201; the \texttt{Gd} request produced a
+	\texttt{failed to create survey} entry at ERROR level and returned
+	HTTP 400 (Figure~\ref{fig:c1-log}).
+
+	\item The day's responses were exported from the dashboard as a CSV file and
+	uploaded to XMDrive as the shared copy
+	(Figure~\ref{fig:c1-xmdrive}).
+\end{enumerate}
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{img/part-c-1-01-running.png}
