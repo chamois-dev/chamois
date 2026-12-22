@@ -1,0 +1,195 @@
+\section{C-II Practical Evidence}
+\subsection{The Dataset}
+The dataset was expanded to 36 records and stored in a CSV file named
+\texttt{survey\_responses.csv} in the \texttt{chamois/survey-rating-processing}
+directory. Its contents are shown in Figure~\ref{fig:inputdataset}.
+     \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{img/synthetic_survey_responses.png}
+        \caption{36 Extended Synthetic Survey Responses}
+        \label{fig:inputdataset}
+    \end{figure}
+
+These 36 records will be used as input data for the program.
+\subsection{Source Code}
+\begin{lstlisting}
+"""Count survey ratings in local PySpark. Run with --check for the supplied CSV."""
+
+import argparse
+import csv
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+from pyspark.sql import SparkSession, Window
+from pyspark.sql import functions as F
+
+# Resolve default file paths relative to this script.
+BASE = Path(__file__).resolve().parent
+OUTPUT = BASE / "output" / "rating_counts" / "rating_counts.csv"
+RATINGS = ("Good", "OK", "Poor")
+COLUMNS = ["id", "rating", "created_at"]
+
+
+def read_responses(spark, path):
+    # Strip an optional UTF-8 byte order mark so the header matches.
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.reader(file)
+        first = next(reader, None)
+        # Rewind if the first row contains data instead of a header.
+        if first != COLUMNS:
+            file.seek(0)
+        records = []
+        # Keep the input order so we can identify the first record for each ID.
+        for position, row in enumerate(reader, start=1):
+            # Each record must have three columns and a nonblank ID.
+            if len(row) != 3 or not row[0].strip():
+                raise ValueError(f"Record {position}: expected a nonempty ID, rating and timestamp columns")
+            records.append((position, *row))
+
+    # An explicit schema also lets Spark handle an empty CSV.
+    return spark.createDataFrame(
+        records, "row_number LONG, id STRING, rating STRING, created_at STRING"
+    )
+
+
+def summarize(responses):
+    # Check the first rating for each ID and mark later records as duplicates.
+    order = Window.partitionBy("id").orderBy("row_number")
+    # A first rating is valid only if it exactly matches Good, OK, or Poor.
+    category = (
+        F.when(F.row_number().over(order) > 1, "duplicate")
+        .when(F.col("rating").isin(*RATINGS), F.col("rating"))
+        .otherwise("invalid")
+    )
+    # Count each category in Spark before collecting the totals into Python.
+    counts = responses.withColumn("category", category).groupBy("category").count()
+    return {row.category: row["count"] for row in counts.collect()}
+
+
+def check_manual_counts(responses, totals):
+    # Compare the first 12 records and the full sample with their manual counts.
+    original = summarize(responses.filter(F.col("row_number") <= 12))
+    checks = [
+        ("Table 2", original, {"Good": 5, "OK": 3, "Poor": 2, "duplicate": 1, "invalid": 1}),
+        ("Full CSV", totals, {"Good": 14, "OK": 9, "Poor": 7, "duplicate": 3, "invalid": 3}),
+    ]
+    for name, actual, expected in checks:
+        if actual != expected:
+            raise ValueError(f"{name}: expected {expected}, got {actual}")
+        print(f"{name} manual check: PASS {expected}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input", type=Path, default=BASE / "survey_responses.csv",
+        help="Local CSV with id, rating, created_at in that order",
+    )
+    parser.add_argument("--check", action="store_true", help="Compare with manual counts")
+    args = parser.parse_args()
+    # Run Spark locally with two worker threads.
+    spark = (
+        SparkSession.builder.master("local[2]")
+        .appName("Survey rating count")
+        .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.ui.enabled", "false")
+        .getOrCreate()
+    )
+    try:
+        responses = read_responses(spark, args.input)
+        print(f"Input partitions: {responses.rdd.getNumPartitions()}")
+        totals = summarize(responses)
+        # Include every valid rating in the output, even if its count is zero.
+        ratings = {rating: totals.get(rating, 0) for rating in RATINGS}
+        print(f"Input rows: {sum(totals.values())}")
+        print(f"Duplicate IDs excluded: {totals.get('duplicate', 0)}")
+        print(f"Invalid ratings excluded: {totals.get('invalid', 0)}")
+        print(f"Valid responses: {sum(ratings.values())}")
+        for rating, count in ratings.items():
+            print(f"{rating}: {count}")
+        if args.check:
+            # Stop before saving if the counts differ from the sample totals.
+            check_manual_counts(responses, totals)
+
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        # Write to a temporary file before replacing the output CSV.
+        with NamedTemporaryFile("w", dir=OUTPUT.parent, newline="", delete=False) as file:
+            writer = csv.writer(file)
+            writer.writerow(["rating", "count"])
+            writer.writerows(ratings.items())
+        Path(file.name).replace(OUTPUT)
+        print(f"Saved: {OUTPUT}")
+    finally:
+        # Release Spark resources even if processing fails.
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+\subsection{Aggregation Results}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/terminal_output.png}
+    \caption{Rating Count Terminal Output}
+    \label{fig:AggregationResult}
+\end{figure}
+Show in the figure \ref{fig:AggregationResult}, the actual computation results for both the 36-record and 12-record 
+datasets exactly match the expected results obtained through manual calculations.
+
+\subsection{}
+The following command is used to execute the PySpark program with automated validation enabled:
+\begin{lstlisting}
+    cd survey-rating-processing
+    python rating_count.py --check
+\end{lstlisting}
+The program execution and result validation are shown in Figure~\ref{fig:pysparkexecution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/part-c-2-appendix_execution.png}
+    \caption{PySpark Program Execution and Result Validation}
+    \label{fig:pysparkexecution}
+\end{figure}
+\subsection{Practical Walkthrough}
+
+\subsubsection{Step 1: Navigate to the Working Directory}
+
+\begin{verbatim}
+cd chamois/survey-rating-processing
+\end{verbatim}
+
+\subsubsection{Step 2: Create and Activate a Python Virtual Environment}
+
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+\end{verbatim}
+
+\subsubsection{Step 3: Install PySpark and Check the Java Environment}
+
+\begin{verbatim}
+python -m pip install pyspark
+java -version
+\end{verbatim}
+
+\subsubsection{Step 4: Inspect the Input Dataset}
+
+\begin{verbatim}
+cat survey_responses.csv
+\end{verbatim}
+
+\subsubsection{Step 5: Execute the Program with Automated Validation}
+
+\begin{verbatim}
+python rating_count.py --check
+\end{verbatim}
+
+\subsubsection{Step 6: View the Generated Aggregation Report}
+
+\begin{verbatim}
+cat output/rating_counts/rating_counts.csv
+\end{verbatim}
+
+The generated CSV file contains the final aggregation results
+for the three rating categories: Good, OK, and Poor.
+
