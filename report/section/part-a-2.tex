@@ -51,67 +51,66 @@ respondents.
 Table~\ref{tab:survey-management} compares
 the division of management responsibility under IaaS, PaaS and SaaS.
 
-\begin{table}[H]
-	\centering
-	\caption{Management responsibilities for Company A's survey service under IaaS, PaaS and SaaS}
+\begin{longtable}{|P{2.6cm}|P{4cm}|P{4cm}|P{4cm}|}
+	\caption{Management responsibilities under IaaS, PaaS and SaaS}
 	\label{tab:survey-management}
-	\begin{tabular}{|P{2.6cm}|P{4cm}|P{4cm}|P{4cm}|}
-		\hline
-		\textbf{Management Responsibility}
-		 & \textbf{IaaS}\newline Self-managed VMs
-		 & \textbf{PaaS}\newline Cloud Run
-		 & \textbf{SaaS}\newline Off-the-shelf survey product
-		\\
-		\hline
-		Hardware and underlying infrastructure
-		 & Provider
-		 & Provider
-		 & Provider
-		\\
-		\hline
-		Operating system and patching
-		 & Company A (guest OS)
-		 & Provider maintains the host OS. Company A maintains the container image.\textsuperscript{*}
-		 & Provider
-		\\
-		\hline
-		Application runtime environment
-		 & Company A
-		 & Provider manages the platform. Company A manages the runtime and dependencies.\textsuperscript{*}
-		 & Provider
-		\\
-		\hline
-		Scaling
-		 & Company A
-		 & Company A sets the maximum instance count. The platform scales automatically.
-		 & Provider
-		\\
-		\hline
-		Survey application code and maintenance
-		 & Company A
-		 & Company A
-		 & Provider maintains the application. Company A configures its features.
-		\\
-		\hline
-		Data use, retention and deletion policies
-		 & Company A sets and enforces the policies.
-		 & Company A sets the policies and configures services to enforce them.
-		 & Company A sets the policies and checks whether the product supports them.
-		\\
-		\hline
-		User roles and application access permissions
-		 & Company A
-		 & Company A
-		 & Company A
-		\\
-		\hline
-	\end{tabular}
-	\par\smallskip
-	\begin{minipage}{\textwidth}
+	\endfirsthead
+	\endhead
+
+	\hline
+	\textbf{Management Responsibility}
+	 & \textbf{IaaS}\newline Self-managed VMs
+	 & \textbf{PaaS}\newline Cloud Run
+	 & \textbf{SaaS}\newline Off-the-shelf survey product
+	\\
+	\hline
+	Hardware and underlying infrastructure
+	 & Provider
+	 & Provider
+	 & Provider
+	\\
+	\hline
+	Operating system and patching
+	 & Company A (guest OS)
+	 & Provider maintains the host OS. Company A maintains the container image.\textsuperscript{*}
+	 & Provider
+	\\
+	\hline
+	Application runtime environment
+	 & Company A
+	 & Provider manages the platform. Company A manages the runtime and dependencies.\textsuperscript{*}
+	 & Provider
+	\\
+	\hline
+	Scaling
+	 & Company A
+	 & Company A sets the maximum instance count. The platform scales automatically.
+	 & Provider
+	\\
+	\hline
+	Survey application code and maintenance
+	 & Company A
+	 & Company A
+	 & Provider maintains the application. Company A configures its features.
+	\\
+	\hline
+	Data use, retention and deletion policies
+	 & Company A sets and enforces the policies.
+	 & Company A sets the policies and configures services to enforce them.
+	 & Company A sets the policies and checks whether the product supports them.
+	\\
+	\hline
+	User roles and application access permissions
+	 & Company A
+	 & Company A
+	 & Company A
+	\\
+	\hline
+	\multicolumn{4}{p{14.6cm}}{
 		\footnotesize
 		\textsuperscript{*}The Cloud Run option assumes that Company A maintains its own container image.
-	\end{minipage}
-\end{table}
+	}                                                                                                    \\
+\end{longtable}
 
 The service model defines what Company A obtains from its provider and
 which tasks its IT team manages. The deployment model describes the
