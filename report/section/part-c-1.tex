@@ -1,6 +1,9 @@
 \section{Part C}
+
 \subsection{C-I Prototype and Cloud Deployment Plan}
+
 \subsubsection{Prototype Implementation}
+
 The prototype is a Go web application, run locally with ``go run cmd/chamois/main.go''. 
 Responses are stored in a SQLite file at data/sqlite.db, so no separate database server is installed. 
 The source is divided into packages by function (Table~\ref{tab:c1-structure}). 
@@ -11,9 +14,7 @@ Only Good, OK and Poor are accepted; any other value is rejected.
   \centering
   \caption{Source structure of the prototype}
   \label{tab:c1-structure}
-  \small
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{8.0cm}|}
+  \begin{tabular}{|P{4.2cm}|P{8.0cm}|}
     \hline
     \textbf{Package} & \textbf{Responsibility} \\
     \hline
@@ -49,7 +50,9 @@ Only Good, OK and Poor are accepted; any other value is rejected.
     \hline
   \end{tabular}
 \end{table}
+
 \subsubsection{Local Demonstration}
+
 Figures~\ref{fig:c1-valid}, \ref{fig:c1-invalid}, \ref{fig:c1-restart}, \ref{fig:c1-log}, and \ref{fig:c1-xmdrive}, 
 together with the Appendix C-I walkthrough, show the local demonstration: 
 a Good rating was saved, Gd was rejected with HTTP 400, the stored row survived a restart, 
@@ -79,7 +82,7 @@ the logs recorded accepted and rejected requests, and the day's responses were e
   for ten minutes. Cloud Run adds instances as request volume rises; one
   instance handles about eighty concurrent requests, so one or two are enough.
   A ceiling of five leaves headroom and limits cost, and the service scales to
-  zero afterwards. With no idle instance, the first request of a campaign waits
+  zero afterward. With no idle instance, the first request of a campaign waits
   a few seconds for one to start; keeping one instance during the campaign
   avoids that wait.
   \item \textbf{Replacement.} Cloud Scheduler would trigger a Cloud Run Job once
@@ -90,7 +93,8 @@ the logs recorded accepted and rejected requests, and the day's responses were e
 \end{itemize}
 
 \subsubsection{Demonstrated and Proposed Features}
-The prototype establishes application behaviour locally. 
+
+The prototype establishes application behavior locally. 
 The cloud plan adds the managed services that operate it (Table~\ref{tab:c1-demonstrated}). 
 Those cloud services remain proposed, not tested.
 Table~\ref{tab:c1-demonstrated} records where that line falls.
@@ -100,8 +104,7 @@ Table~\ref{tab:c1-demonstrated} records where that line falls.
   \caption{Features demonstrated on the local prototype and features proposed for the cloud}
   \label{tab:c1-demonstrated}
   \small
-  \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.44\textwidth}|>{\raggedright\arraybackslash}p{0.44\textwidth}|}
+  \begin{tabular}{|P{0.44\textwidth}|P{0.44\textwidth}|}
     \hline
     \textbf{Demonstrated locally} & \textbf{Proposed for the cloud} \\
     \hline

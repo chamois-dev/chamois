@@ -24,7 +24,7 @@ Cloud SQL stores and retrieves individual responses by ID, corresponding to the 
 Cloud Storage holds complete report files that are read as a whole, corresponding to the GFS role. 
 The daily Cloud Run Job uses PySpark to aggregate one day's responses, corresponding to the MapReduce role. 
 Re-running the same day returns the same counts. 
-Table~\ref{tab:b2-data} summarises the three components and their roles.
+Table~\ref{tab:b2-data} summarizes the three components and their roles.
 
 \begin{table}[H]
 	\centering
@@ -67,10 +67,10 @@ If an instance fails, Cloud Run routes new requests to healthy instances and cre
 
 \subsubsection{Access Control, Resource Limits, and Personal Data Protection}
 Company A's survey system allows public survey submissions
-through a HTTPS endpoint on Cloud Run. Staff must sign in
-with company accounts. Authorised support staff can retrieve
+through an HTTPS endpoint on Cloud Run. Staff must sign in
+with company accounts. Authorized support staff can retrieve
 responses by ID from Cloud SQL and access the dashboard,
-while authorised report users can view daily reports stored
+while authorized report users can view daily reports stored
 in Cloud Storage.
 
 Cloud Run automatically scales with request volume, with a
@@ -99,11 +99,7 @@ Table~\ref{tab:b2-openstack} lists the OpenStack counterparts for each managed s
 	\centering
 	\caption{Components of the current design mapped onto an OpenStack private cloud}
 	\label{tab:b2-openstack}
-	\small
-	\renewcommand{\arraystretch}{1.45}
-	\setlength{\tabcolsep}{5pt}
-	{\hyphenpenalty=10000 \exhyphenpenalty=10000
-		\begin{tabular}{|p{3.0cm}|p{3.0cm}|p{3.5cm}|p{4.3cm}|}
+		\begin{tabular}{|P{3.0cm}|P{3.0cm}|P{3.5cm}|P{4.3cm}|}
 			\hline
 			\textbf{Current component}                         & \textbf{Managed service} & \textbf{OpenStack counterpart} & \textbf{Part replaced} \\
 			\hline
@@ -138,7 +134,7 @@ Table~\ref{tab:b2-openstack} lists the OpenStack counterparts for each managed s
 			Ceilometer, Aodh, Freezer and self-managed logging &
 			Monitoring, alerting and backup require deployment and maintenance                                                                      \\
 			\hline
-		\end{tabular}}
+		\end{tabular}
 \end{table}
 
 The main difference is operational: Company A would manage the control plane, 
