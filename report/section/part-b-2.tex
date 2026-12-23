@@ -13,9 +13,9 @@ The proposed architecture of the cloud survey platform is shown in Figure~\ref{f
 
 \subsubsection{Selected Service Model and Deployment Model}
 
-The selected service model is PaaS, provided by Google Cloud through Cloud Run. Under this model, application is packaged as a container deployed by the customer, and Google manages the underlying infrastructure, the operating system, and the runtime. A realistic IaaS alternative is Amazon EC2, which requires the customer to manage the virtual machine, operating system, and scaling policy. Amazon EC2 would be suitable if customized operating systems, persistent background processes, or host-level access were required.
+The selected service model is PaaS, using Google Cloud Run, where customers deploy containerized applications while Google manages the underlying infrastructure. An IaaS alternative is Amazon EC2, which offers greater control over the operating system and virtual machines but requires more management effort.
 
-In addition, the selected deployment model is public cloud, because the service runs on infrastructure operated by Google Cloud. A realistic alternative is a private cloud based on OpenStack, providing infrastructure dedicated to Company A. External respondents could access the survey through a public HTTPS endpoint, while the database and internal services remain protected. Public cloud is selected because it moves infrastructure management to the provider and supports rapid, elastic deployment. Private cloud would offer greater infrastructure control but require additional effort to manage servers, networking, storage, scaling, and publish the survey through its own public HTTPS entry point.
+The selected deployment model is public cloud, using Google Cloud for rapid deployment, elastic scaling, and reduced infrastructure management. A private cloud alternative based on OpenStack would provide greater infrastructure control but require Company A to manage its own servers, networking, storage, and public HTTPS access.
 
 \subsubsection{Separation of the Three Data Components}
 
@@ -61,9 +61,9 @@ Table~\ref{tab:b2-data} summarises the three components and their roles.
 
 \subsubsection{Rapid Elasticity and Resilience}
 
-The service is configured with a minimum of zero instances and a maximum of five. During the campaign peak of fifty requests per second for ten minutes, Google Cloud Run automatically adds container instances according to incoming requests, CPU utilization and request concurrency. After the campaign traffic decreases, Google Cloud Run removes idle instances and can scale to zero once no request remain. The capacity is therefore released rather than paid for.
+Google Cloud Run is configured with 0–5 instances, automatically scaling up during the campaign peak of 50 requests per second for 10 minutes and scaling down to zero when idle, reducing costs.
 
-If an application instance fails, Google Cloud Run stops routing requests to that instance. Other healthy instances continue processing requests, while replacement capacity is created. Since application data is stored externally in Google Cloud SQL rather than inside individual containers, replacing an instance does not cause persistent data loss.
+If an instance fails, Cloud Run routes new requests to healthy instances and creates replacement capacity. Since persistent data is stored in Google Cloud SQL rather than individual containers, instance failures do not cause persistent data loss.
 
 \subsubsection{Access Control, Resource Limits, and Personal Data Protection}
 
