@@ -1,4 +1,4 @@
-\subsection{C-II Data Processing.} 
+\subsection{C-II Data Processing} 
 \subsubsection{MapReduce Process}
 
 % Step 1
@@ -214,7 +214,7 @@ For the remaining valid records, they calculated the counts based on the ratings
 The rating count  output in terminal is shown in \ref{fig:AggregationResult}.
 Based on the manual MapReduce process performed in the previous step, the expected results are shown in table \ref{tab:reduce}.
 Meanwhile, we obtained the expected processing results for the 36 records through manual MapReduce calculations.
-The results are shown in the table.
+The results are shown in Table~\ref{tab:36}.
 
 \begin{table}[H]
     \centering
@@ -348,15 +348,13 @@ sufficient for daily rating counts.
 
 \subsubsection{Problem Encountered and Solution}
 
-Initially, htmx was loaded from an external CDN, which introduce additional network latency. To address this issue, htmx JavaScript files was downloaded and embedded into the Go application. This allowed the file to be served directly by the application server, eliminating the dependency on the external CDN.
+Initially, htmx was loaded from an external CDN, which introduced additional network latency. To address this issue, htmx JavaScript files were downloaded and embedded into the Go application. This allowed the file to be served directly by the application server, eliminating the dependency on the external CDN.
 
-\subsubsection{Limitation and Improvement of Prototype}
+\subsubsection{Limitation and Improvement of Prototype} 
 
-The biggest limitation with prototypes is that anyone can register without needing to verify his identity. 
-This creates the possibility for Sybil attacks: An attacker can possess multiple fake identities, leading the system 
-to mistakenly believe that these accounts belong to different, distinct users—thereby undermining the ``one person, one vote'' principle.
-The voting results will no longer be accurate. Moreover, since the identities of those who 
-register are not verified, every user remains anonymous to the system, making it difficult to track instances of improper voting.
+A limitation of the prototype is that staff accounts use open self-registration, and any signed-in account can query responses.
+Because registration does not verify that the person is a Company A employee, anyone could create an account and access the management dashboard and the support-desk lookup.
+The prototype therefore does not restrict staff functions to verified staff.
 
-The improvements addressing this issue are as follows: During registration, link the user's account to their email 
-address using a verification code. Each email address can be used to register only one account.
+The cloud deployment plan addresses this limitation by removing open self-registration: staff accounts would be created by an administrator, and access would be controlled through IAM roles, with the bucket and database kept private.
+This is a proposed cloud improvement, not something implemented in the local prototype.
