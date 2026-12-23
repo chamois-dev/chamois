@@ -263,10 +263,10 @@ The following codes show how to verify whether the actual computation
 \end{lstlisting}
 
 \subsubsection{Discussion of Distributed Data Processing}
+
 \textbf{Spark Partitions}
 
 Large datasets can be divided into smaller partitions, allowing Spark to process them in parallel across multiple tasks and potentially multiple machines, improving scalability. In this experiment, PySpark used two partitions with \texttt{local[2]}, enabling parallel processing on a single machine.
-
 
 \textbf{Why Spark Generally Replaced Hadoop MapReduce}
 
