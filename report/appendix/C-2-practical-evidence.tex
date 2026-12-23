@@ -1,6 +1,4 @@
-\section{C-II Practical Evidence}
-
-\subsection{The Dataset}
+\subsection*{C-II Dataset}
 The dataset was expanded to 36 records and stored in a CSV file named \texttt{survey\_responses.csv} in the \texttt{chamois/survey-rating-processing} directory.
 Its contents are shown in Figure~\ref{fig:inputdataset}.
 \begin{figure}[H]
@@ -12,7 +10,7 @@ Its contents are shown in Figure~\ref{fig:inputdataset}.
 
 These 36 records will be used as input data for the program.
 
-\subsection{Source Code}
+\subsection*{C-II Source Code}
 \begin{lstlisting}
 """Count survey ratings in local PySpark. Run with --check for the supplied CSV."""
 
@@ -129,7 +127,7 @@ if __name__ == "__main__":
     main()
 \end{lstlisting}
 
-\subsection{Aggregation Results}
+\subsection*{C-II Aggregation Results}
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{img/terminal_output.png}
@@ -139,7 +137,7 @@ if __name__ == "__main__":
 
 Show in the figure \ref{fig:AggregationResult}, the actual computation results for both the 36-record and 12-record datasets exactly match the expected results obtained through manual calculations.
 
-\subsection{Execution Screenshots}
+\subsection*{C-II Execution Screenshots}
 The following command is used to execute the PySpark program with automated validation enabled:
 \begin{lstlisting}
 cd survey-rating-processing
@@ -154,36 +152,36 @@ The program execution and result validation are shown in Figure~\ref{fig:pyspark
     \label{fig:pysparkexecution}
 \end{figure}
 
-\subsection{Practical Walkthrough}
+\subsection*{C-II Practical Walkthrough}
 
-\subsubsection{Step 1: Navigate to the Working Directory}
+\textbf{Step 1: Navigate to the Working Directory}
 \begin{verbatim}
 cd chamois/survey-rating-processing
 \end{verbatim}
 
-\subsubsection{Step 2: Create and Activate a Python Virtual Environment}
+\textbf{Step 2: Create and Activate a Python Virtual Environment}
 \begin{verbatim}
 python3 -m venv .venv
 source .venv/bin/activate
 \end{verbatim}
 
-\subsubsection{Step 3: Install PySpark and Check the Java Environment}
+\textbf{Step 3: Install PySpark and Check the Java Environment}
 \begin{verbatim}
 python -m pip install pyspark
 java -version
 \end{verbatim}
 
-\subsubsection{Step 4: Inspect the Input Dataset}
+\textbf{Step 4: Inspect the Input Dataset}
 \begin{verbatim}
 cat survey_responses.csv
 \end{verbatim}
 
-\subsubsection{Step 5: Execute the Program with Automated Validation}
+\textbf{Step 5: Execute the Program with Automated Validation}
 \begin{verbatim}
 python rating_count.py --check
 \end{verbatim}
 
-\subsubsection{Step 6: View the Generated Aggregation Report}
+\textbf{Step 6: View the Generated Aggregation Report}
 \begin{verbatim}
 cat output/rating_counts/rating_counts.csv
 \end{verbatim}
