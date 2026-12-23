@@ -53,43 +53,27 @@ Only Good, OK and Poor are accepted; any other value is rejected.
 
 \subsubsection{Local Demonstration}
 
-Figures~\ref{fig:c1-valid}, \ref{fig:c1-invalid}, \ref{fig:c1-restart}, \ref{fig:c1-log}, and \ref{fig:c1-xmdrive}, 
-together with the Appendix C-I walkthrough, show the local demonstration: 
-a Good rating was saved, Gd was rejected with HTTP 400, the stored row survived a restart, 
-the logs recorded accepted and rejected requests, and the day's responses were exported to CSV and uploaded to XMDrive.
+Figures~\ref{fig:c1-valid}, \ref{fig:c1-invalid}, \ref{fig:c1-restart}, \ref{fig:c1-log}, and \ref{fig:c1-xmdrive}, with Appendix C-I, show a valid rating saved, Gd rejected with HTTP 400, persistence after restart, request logs, and the CSV uploaded to XMDrive.
 
 \subsubsection{Cloud Deployment Plan}
 
 \begin{itemize}
-  \item \textbf{Hosting.} The application would be packaged into a container
-  image and deployed to Cloud Run in asia-southeast1, providing the public
-  HTTPS endpoint instead of the local go run process.
-  \item \textbf{Storage.} The SQLite file would be replaced by a Cloud SQL
-  PostgreSQL instance in the same region, and the CSV files under data/ would
-  move to a Cloud Storage bucket. Both would be backed up to a second region.
-  \item \textbf{Configuration.} Port, log level and the database connection
-  would be environment variables, with the password in Secret Manager. The
-  service would run between zero and five instances under a dedicated service
-  account.
-  \item \textbf{Access control.} The survey page remains public and staff still
-  sign in, but accounts would be created by an administrator rather than
-  through open registration. Deployment permissions would sit in IAM roles,
-  and the bucket and the database would be private.
-  \item \textbf{Monitoring.} Logs would be collected by Cloud Logging, and Cloud
-  Monitoring would report request count, error rate and instance count,
-  alerting as the instance count approaches five.
-  \item \textbf{Peak handling.} The campaign peak is fifty requests per second
-  for ten minutes. Cloud Run adds instances as request volume rises; one
-  instance handles about eighty concurrent requests, so one or two are enough.
-  A ceiling of five leaves headroom and limits cost, and the service scales to
-  zero afterward. With no idle instance, the first request of a campaign waits
-  a few seconds for one to start; keeping one instance during the campaign
-  avoids that wait.
-  \item \textbf{Replacement.} Cloud Scheduler would trigger a Cloud Run Job once
-  a day to run the counting job described in C-II and write the daily report
-  to Cloud Storage. The dashboard would read that stored report rather than
-  generate it on request, and the shared copy would be the object in the
-  bucket, reached through IAM.
+  \item \textbf{Hosting and storage.} The application would be packaged into a container and deployed to Cloud Run 
+  in asia-southeast1 behind a public HTTPS endpoint. Cloud SQL for PostgreSQL in the same region would replace SQLite, 
+  and Cloud Storage would replace the local CSV files; both data stores would have second-region backups.
+  \item \textbf{Configuration.} Port, log level and the database connection would be environment variables, 
+  with the password in Secret Manager. The service would use a dedicated service account and run 0--5 instances.
+  \item \textbf{Access control.} The survey page would remain public, while staff sign in and accounts would 
+  be created by an administrator instead of through open registration. IAM roles would control deployment, 
+  and the bucket and database would remain private.
+  \item \textbf{Monitoring.} Cloud Logging would collect application logs, and Cloud Monitoring would report 
+  request count, error rate and instance count, with an alert as the instance count approaches five.
+  \item \textbf{Peak handling.} During the 50 requests per second, ten-minute campaign peak, 
+  Cloud Run would add instances and release them afterwards, scaling to zero. A cap of five would limit cost. 
+  One warm instance could avoid a cold start.
+  \item \textbf{Replacement.} Cloud Scheduler would trigger a daily Cloud Run Job that writes the 
+  daily report to Cloud Storage, replacing the manual CSV export and XMDrive upload. 
+  The dashboard would read that report through IAM.
 \end{itemize}
 
 \subsubsection{Demonstrated and Proposed Features}
@@ -97,7 +81,6 @@ the logs recorded accepted and rejected requests, and the day's responses were e
 The prototype establishes application behavior locally. 
 The cloud plan adds the managed services that operate it (Table~\ref{tab:c1-demonstrated}). 
 Those cloud services remain proposed, not tested.
-Table~\ref{tab:c1-demonstrated} records where that line falls.
 
 \begin{table}[H]
   \centering
