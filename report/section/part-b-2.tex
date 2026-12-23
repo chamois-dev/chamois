@@ -105,9 +105,8 @@ transfer requirements before enabling those backups
 
 \subsubsection{OpenStack Alternative}
 
-If company A is required to exclusively use the infrastructure in the future, it can be rebuilt on the OpenStack private cloud.
-The overall logical architecture remains similar, but its managed cloud components are replaced with OpenStack services and self-managed software.
-Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterpart replaces.
+If Company A later requires exclusive infrastructure, the same logical architecture can be rebuilt on an OpenStack private cloud.
+Table~\ref{tab:b2-openstack} lists the OpenStack counterparts for each managed service.
 
 \begin{table}[H]
 	\centering
@@ -155,8 +154,6 @@ Table~\ref{tab:b2-openstack} lists the correspondence and the part each counterp
 		\end{tabular}}
 \end{table}
 
-If Company A later requires exclusive infrastructure, the same logical architecture can be rebuilt on an OpenStack private cloud. 
-Table~\ref{tab:b2-openstack} lists the OpenStack counterparts for each managed service. 
 The main difference is operational: Company A would manage the control plane, 
 including patches, upgrades, capacity planning, networking, storage, monitoring and backups. 
 This increases the required skillset and ongoing effort, but would be justified if a dedicated environment were required for compliance.
