@@ -2,11 +2,10 @@
 \subsection{C-I Prototype and Cloud Deployment Plan}
 \subsubsection{Prototype Implementation}
 The prototype is a Go web application, run locally with ``go run cmd/chamois/main.go''. 
-The server renders the pages, and submitting a rating updates only the result area without reloading the whole page. 
 Responses are stored in a SQLite file at data/sqlite.db, so no separate database server is installed. 
-The source is divided into packages by function, listed in Table~\ref{tab:c1-structure}, with the survey, authentication and dashboard packages kept separate from the database and template layers. 
+The source is divided into packages by function (Table~\ref{tab:c1-structure}). 
 Figure~\ref{fig:c1-running} shows the prototype running with its source tree. 
-The permitted ratings are the three rows of the rating table, and survey.rating refers to it through a foreign key, so no other value can be stored.
+Only Good, OK and Poor are accepted; any other value is rejected.
 
 \begin{table}[H]
   \centering
@@ -51,23 +50,10 @@ The permitted ratings are the three rows of the rating table, and survey.rating 
   \end{tabular}
 \end{table}
 \subsubsection{Local Demonstration}
-Figure~\ref{fig:c1-valid} shows that choosing Good and pressing Submit
-returns a success message and adds one row to the survey table.
-
-Figure~\ref{fig:c1-invalid} shows that posting Gd returns HTTP 400 and
-leaves the row count unchanged.
-
-Figure~\ref{fig:c1-restart} shows that after
-the server is stopped and started again, the earlier row is still returned by
-the dashboard lookup.
-
-Figure~\ref{fig:c1-log} shows one line per submission in
-the log excerpt: Good produces a survey created entry at DEBUG level and its
-request returns HTTP 201, while Gd produces only a failed to create survey
-entry at ERROR level and its request returns HTTP 400.
-
-Figure~\ref{fig:c1-xmdrive} shows the day's responses exported to CSV and
-uploaded to XMDrive.
+Figures~\ref{fig:c1-valid}, \ref{fig:c1-invalid}, \ref{fig:c1-restart}, \ref{fig:c1-log}, and \ref{fig:c1-xmdrive}, 
+together with the Appendix C-I walkthrough, show the local demonstration: 
+a Good rating was saved, Gd was rejected with HTTP 400, the stored row survived a restart, 
+the logs recorded accepted and rejected requests, and the day's responses were exported to CSV and uploaded to XMDrive.
 
 \subsubsection{Cloud Deployment Plan}
 
@@ -104,11 +90,9 @@ uploaded to XMDrive.
 \end{itemize}
 
 \subsubsection{Demonstrated and Proposed Features}
-What the prototype establishes concerns the behaviour of the application
-itself. What the cloud plan adds concerns who operates the underlying
-resources: the hosting platform, database service, object storage, identity
-and monitoring. The local machine has no counterpart to those managed
-services, so they remain design proposals rather than tested behaviour.
+The prototype establishes application behaviour locally. 
+The cloud plan adds the managed services that operate it (Table~\ref{tab:c1-demonstrated}). 
+Those cloud services remain proposed, not tested.
 Table~\ref{tab:c1-demonstrated} records where that line falls.
 
 \begin{table}[H]
