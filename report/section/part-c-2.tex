@@ -267,61 +267,17 @@ Figure \ref{ratingCSVOutput}. Both results matched their respective manual count
 \subsubsection{Discussion of Distributed Data Processing}
 \textbf{Spark Partitions}
 
+Large datasets may be too large to store or too time-consuming to process on a single machine. Partitioning divides a large dataset into smaller subsets, allowing multiple computing nodes to process data in parallel, improving efficiency and scalability.
 
-A partition is a logical subdivision of a dataset that
-allows data to be processed in parallel. The Spark driver
-plans the job and splits it into tasks, while executors
-run the tasks and keep data in memory.
-
-Each partition can be processed by a separate task
-within a processing stage. In a distributed environment,
-these tasks can run across multiple worker nodes,
-enabling parallel and distributed execution.
-
-In this experiment, PySpark was configured using
-\texttt{local[2]}, allowing two worker threads to
-execute tasks concurrently. The execution output
-confirmed that the input dataset was divided into
-two partitions.
 
 \textbf{Why Spark Generally Replaced Hadoop MapReduce}
 
-Hadoop MapReduce writes intermediate results to disk,
-whereas Spark can keep intermediate results in memory,
-reducing disk I/O and improving processing efficiency.
-
-Spark offers one API for batch jobs, SQL, streaming
-and machine learning. It supports Python, Scala,
-Java and SQL.
-
-Spark replaces MapReduce as the processing engine
-while still supporting HDFS and YARN.
+Compared to Spark, Hadoop MapReduce has a slower processing speed because it writes intermediate results to disk, while Spark supports in-memory processing, which reduces disk I/O and improves processing speed. Additionally, Spark provides simpler programming APIs and supports batch processing, streaming, SQL, and machine learning within a unified framework.
 
 
 \textbf{Limitations of Running on a Single Machine}
 
-Distributed processing allows large volumes of data
-to be processed in parallel by splitting the work
-into tasks that run across a cluster.
-
-In a distributed environment, Spark can schedule tasks close 
-to the HDFS blocks they need to access, reducing network 
-traffic when data locality is achieved.
-
-However, in this experiment, all tasks were executed
-on a single machine using \texttt{local[2]}. Both
-partitions shared the same physical resources,
-including CPU, memory and storage.
-
-Therefore, the experiment cannot demonstrate the
-benefits of distributing workloads across multiple
-machines, such as horizontal scalability, increased
-processing capacity and fault tolerance against
-worker node failures.
-
-Furthermore, the dataset contains only 36 records.
-The overhead of starting Spark and scheduling tasks
-may exceed the actual processing time.
+Running on a single machine does not fully demonstrate the benefits of distributed processing because all tasks share the limited CPU, memory, and storage resources of one machine. In a distributed environment, data and workloads are distributed across multiple machines and processed in parallel, improving processing performance and scalability.
 
 
 \textbf{Whether Company A Needs Distributed Processing}
