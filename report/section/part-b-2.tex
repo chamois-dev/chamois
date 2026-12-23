@@ -19,16 +19,16 @@ The selected deployment model is public cloud, using Google Cloud for rapid depl
 
 \subsubsection{Separation of the Three Data Components}
 
-The live store, exported files and daily aggregation job are separate because their access patterns and lifecycles differ. 
+The live store, exported files, and daily aggregation job are separate because their access patterns and lifecycles differ. 
 Cloud SQL stores and retrieves individual responses by ID, corresponding to the Bigtable role. 
 Cloud Storage holds complete report files that are read as a whole, corresponding to the GFS role. 
-The daily Cloud Run Job runs PySpark to aggregate one day's responses, corresponding to the MapReduce role. 
+The daily Cloud Run Job uses PySpark to aggregate one day's responses, corresponding to the MapReduce role. 
 Re-running the same day returns the same counts. 
 Table~\ref{tab:b2-data} summarises the three components and their roles.
 
 \begin{table}[H]
 	\centering
-	\caption{The three data components and the roles they occupy}
+	\caption{The three data components and their corresponding roles}
 	\label{tab:b2-data}
 	\begin{tabular}{|P{3.0cm}|P{3.4cm}|P{5.0cm}|P{2.5cm}|}
 		\hline
